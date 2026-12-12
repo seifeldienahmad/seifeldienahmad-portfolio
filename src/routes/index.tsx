@@ -1,8 +1,37 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { motion, useScroll, useSpring, useInView, useMotionValue, useTransform, animate } from "motion/react";
+import {
+  motion,
+  useScroll,
+  useSpring,
+  useInView,
+  useMotionValue,
+  useTransform,
+  useReducedMotion,
+  animate,
+} from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "0xdaphantom | Official Portfolio" },
+      {
+        name: "description",
+        content:
+          "The official personal website of Seif Eldien Ahmad Mohammad, featuring cybersecurity projects, hands-on labs, and technical writing.",
+      },
+      {
+        property: "og:url",
+        content: "https://seifeldienahmad-portfolio.vercel.app/",
+      },
+    ],
+    links: [
+      {
+        rel: "canonical",
+        href: "https://seifeldienahmad-portfolio.vercel.app/",
+      },
+    ],
+  }),
   component: Portfolio,
 });
 
@@ -14,20 +43,16 @@ const NAV = [
 ];
 
 const TECH_SKILLS = [
-  "Penetration Testing",
-  "Red Teaming",
-  "IT Support",
-  "Linux Administration",
-  "Bash Scripting",
-  "Networking",
-  "Python",
-  "Git / GitHub",
-  "Metasploit",
-  "Nmap",
-  "Wireshark",
-  "Burp Suite",
-  "Java Basics",
-  "HTML / CSS Basics",
+  { name: "Penetration Testing", evidence: "Projects & labs", href: "/experience/pentest#projects" },
+  { name: "Networking", evidence: "Cisco training", href: "/experience/pentest#training-title" },
+  { name: "Linux Administration", evidence: "Linux tools & projects", href: "/experience/development#projects-title" },
+  { name: "Bash Scripting", evidence: "MyBashScripts", href: "https://github.com/SeifEldienAhmad/BashScripts" },
+  { name: "Python", evidence: "Security utilities", href: "/experience/development#projects-title" },
+  { name: "Metasploit", evidence: "eJPT training", href: "/experience/pentest#training-title" },
+  { name: "Nmap & Wireshark", evidence: "Packet-level lab", href: "/experience/pentest#writing" },
+  { name: "Burp Suite", evidence: "Jr Penetration Tester training", href: "/experience/pentest#training-title" },
+  { name: "Java (Basic)", evidence: "Programming study", href: "/experience/development#skills-title" },
+  { name: "Git / GitHub", evidence: "Published projects", href: "https://github.com/SeifEldienAhmad" },
 ];
 
 const SOFT_SKILLS = [
@@ -134,6 +159,7 @@ const MARQUEE = [
 function Portfolio() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
+  const prefersReducedMotion = useReducedMotion();
   const [active, setActive] = useState("hero");
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -155,13 +181,15 @@ function Portfolio() {
   return (
     <div className="relative min-h-screen">
       <div className="grid-bg" />
-      <CursorGlow />
+      {!prefersReducedMotion && <CursorGlow />}
 
       {/* scroll progress bar */}
-      <motion.div
-        style={{ scaleX }}
-        className="fixed left-0 right-0 top-0 z-[200] h-[2px] origin-left bg-red-brand"
-      />
+      {!prefersReducedMotion && (
+        <motion.div
+          style={{ scaleX }}
+          className="fixed left-0 right-0 top-0 z-[200] h-[2px] origin-left bg-red-brand"
+        />
+      )}
 
       {/* header */}
       <header className="fixed inset-x-0 top-0 z-[100] flex items-center justify-between border-b border-white/5 bg-bg/75 px-4 py-3 backdrop-blur-md sm:px-[5%] sm:py-[18px]">
@@ -212,6 +240,7 @@ function Portfolio() {
         <Marquee />
         <About />
         <Experience />
+        <Projects />
         <Contact />
       </main>
 
@@ -254,23 +283,29 @@ function CursorGlow() {
 
 /* ------------ HERO ------------ */
 function Hero() {
+  const prefersReducedMotion = useReducedMotion();
   const terminalSequences = [
     { cmd: "whoami", output: "0xdaphantom" },
     { cmd: "cat /etc/profile", output: "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin" },
-    { cmd: "nmap -sS -A target.local", output: "Host is up. Ports open: 22/tcp, 80/tcp, 443/tcp" },
-    { cmd: "sudo msfconsole -q", output: "msf6 > exploit(multi/handler) >" },
-    { cmd: "hydra -l admin -P rockyou.txt ssh://10.0.0.1", output: "1 of 1 target successfully completed, 1 valid password found" },
-    { cmd: "python3 exploit.py --rce", output: "[+] Exploit success! Spawning reverse shell..." },
+    { cmd: "nmap -sS -A lab.target", output: "SIMULATION: example scan output only" },
+    { cmd: "sudo msfconsole -q", output: "SIMULATION: local console preview only" },
+    { cmd: "hydra -l demo -P sample.txt lab.target ssh", output: "SIMULATION: no credentials were tested" },
+    { cmd: "python3 lab_example.py", output: "SIMULATION: no exploit was executed" },
     { cmd: "burpsuite --project redteam", output: "Initializing Burp Suite core... Project loaded." },
     { cmd: "wireshark -i eth0", output: "Capturing on 'eth0'..." },
-    { cmd: "sqlmap -u 'https://site.com?id=1' --dbs", output: "available databases [2]: [*] information_schema, [*] target_db" },
-    { cmd: "john --wordlist=rockyou.txt hashes.txt", output: "1 password hash cracked, 0 left" },
+    { cmd: "sqlmap -u 'https://lab.invalid/item?id=1' --dbs", output: "SIMULATION: example output only" },
+    { cmd: "john --wordlist=sample.txt demo-hashes.txt", output: "SIMULATION: no password hashes were processed" },
     { cmd: "clear", output: "" }
   ];
 
   const [display, setDisplay] = useState("");
 
   useEffect(() => {
+    if (prefersReducedMotion) {
+      setDisplay("whoami");
+      return;
+    }
+
     let seqIdx = 0;
     let charIdx = 0;
     let isDeleting = false;
@@ -325,7 +360,7 @@ function Hero() {
 
     tick();
     return () => { isCancelled = true; };
-  }, []);
+  }, [prefersReducedMotion]);
 
   return (
     <section id="hero" className="relative flex min-h-screen items-center overflow-hidden px-4 pb-16 pt-20 sm:px-[5%] sm:pb-[100px] sm:pt-[105px]">
@@ -338,7 +373,13 @@ function Hero() {
           className="order-2 md:order-1"
         >
 
-          <div className="clip-cut-sm mb-[26px] h-[52px] border border-white/5 bg-white/[0.02] px-4 py-2.5 font-mono text-[0.82rem] text-steel-3 overflow-hidden">
+          <div
+            aria-label="Simulated terminal animation. Commands and output are examples only; nothing is executed."
+            className="clip-cut-sm mb-[26px] h-[76px] border border-white/5 bg-white/[0.02] px-4 py-2.5 font-mono text-[0.82rem] text-steel-3 overflow-hidden"
+          >
+            <span className="block text-[0.58rem] uppercase tracking-[0.12em] text-text-dim">
+              Simulated terminal · visual demo only
+            </span>
             <span className="text-red-brand">$ </span>
             
             <span>{display.split('\n')[0]}</span>
@@ -458,6 +499,7 @@ function CtaButton({
 }
 
 function StatItem({ value, label, suffix = "" }: { value: number; label: string; suffix?: string }) {
+  const prefersReducedMotion = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true });
   const mv = useMotionValue(0);
@@ -465,10 +507,14 @@ function StatItem({ value, label, suffix = "" }: { value: number; label: string;
   const [display, setDisplay] = useState(0);
   useEffect(() => {
     if (!inView) return;
+    if (prefersReducedMotion) {
+      setDisplay(value);
+      return;
+    }
     const controls = animate(mv, value, { duration: 1.4, ease: "easeOut" });
     const unsub = rounded.on("change", (v) => setDisplay(v));
     return () => { controls.stop(); unsub(); };
-  }, [inView, value, mv, rounded]);
+  }, [inView, value, mv, rounded, prefersReducedMotion]);
 
   return (
     <div ref={ref} className="flex-1 border-r border-white/5 px-5 pt-[18px] last:border-r-0 max-sm:flex-[1_1_50%] max-sm:border-b max-sm:pb-3.5">
@@ -516,7 +562,7 @@ function About() {
 
         <FadeUp delay={0.15}>
           <SkillBlock title="Technical Skills">
-            <TagCloud tags={TECH_SKILLS} />
+            <SkillEvidence skills={TECH_SKILLS} />
           </SkillBlock>
           <SkillBlock title="Follow / Connect">
             <div className="flex flex-wrap gap-2.5">
@@ -577,6 +623,34 @@ function TagCloud({ tags }: { tags: string[] }) {
   );
 }
 
+function SkillEvidence({
+  skills,
+}: {
+  skills: { name: string; evidence: string; href: string }[];
+}) {
+  return (
+    <ul className="grid gap-2 sm:grid-cols-2">
+      {skills.map((skill) => (
+        <li key={skill.name}>
+          <a
+            href={skill.href}
+            target={skill.href.startsWith("https://") ? "_blank" : undefined}
+            rel={skill.href.startsWith("https://") ? "noopener noreferrer" : undefined}
+            className="group flex h-full flex-col border border-white/10 bg-bg-panel px-3.5 py-3 transition-colors hover:border-red-brand/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-brand"
+          >
+            <span className="font-mono text-[0.72rem] text-steel-light transition-colors group-hover:text-text">
+              {skill.name}
+            </span>
+            <span className="mt-1 text-xs text-text-dim">
+              Evidence: {skill.evidence}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /* ------------ EXPERIENCE ------------ */
 function Experience() {
   return (
@@ -613,11 +687,74 @@ function Experience() {
   );
 }
 
+function Projects() {
+  return (
+    <Section
+      id="projects"
+      eyebrow="03 / Selected work"
+      title="Projects & Labs"
+      sub="A selection of practical security, administration, and scripting work."
+    >
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {PROJECTS.map((project) => (
+          <motion.article
+            key={project.idx}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.45 }}
+            className="group flex h-full flex-col overflow-hidden border border-white/8 bg-bg-panel transition-colors hover:border-red-brand/40"
+          >
+            <div className="aspect-video overflow-hidden bg-black/40">
+              <img
+                src={project.img}
+                alt={`${project.title} project preview`}
+                loading="lazy"
+                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+            </div>
+            <div className="flex flex-1 flex-col p-4">
+              <span className="font-mono text-[0.62rem] tracking-[0.12em] text-red-brand">
+                PROJECT {project.idx}
+              </span>
+              <h3 className="mt-2 font-display text-base font-semibold leading-snug text-text">
+                {project.title}
+              </h3>
+              <p className="mt-3 flex-1 text-sm leading-6 text-text-dim">
+                {project.desc}
+              </p>
+              <ul aria-label="Project topics" className="mt-4 flex flex-wrap gap-1.5">
+                {project.tags.map((tag) => (
+                  <li
+                    key={tag}
+                    className="border border-white/10 px-2 py-1 font-mono text-[0.58rem] uppercase tracking-[0.05em] text-text-dim"
+                  >
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+              <a
+                href={project.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 inline-flex w-fit items-center font-mono text-[0.66rem] uppercase tracking-[0.08em] text-red-brand hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-brand"
+              >
+                View project →
+              </a>
+            </div>
+          </motion.article>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
 /* ------------ CONTACT ------------ */
 function Contact() {
-  const [sent, setSent] = useState(false);
+  const [formStatus, setFormStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const submissionInProgress = useRef(false);
   return (
-    <Section id="contact" eyebrow="03 / Contact" title="Let's Talk Security" sub="Have an engagement in mind, a vulnerability to report, or just want to talk shop? Reach out.">
+    <Section id="contact" eyebrow="04 / Contact" title="Let's Talk Security" sub="Have an engagement in mind, a vulnerability to report, or just want to talk shop? Reach out.">
       <div className="grid gap-10 sm:gap-[70px] md:grid-cols-[0.9fr_1.1fr]">
         <FadeUp>
           <p className="mb-7 max-w-[440px] leading-[1.8] text-text-dim">
@@ -652,24 +789,30 @@ function Contact() {
           <form
             onSubmit={async (e) => {
               e.preventDefault();
+              if (submissionInProgress.current) return;
 
+              submissionInProgress.current = true;
+              setFormStatus("submitting");
               const form = e.currentTarget;
               const formData = new FormData(form);
 
-              const response = await fetch("https://formspree.io/f/mbdvwkzl", {
-                method: "POST",
-                body: formData,
-                headers: {
-                  Accept: "application/json",
-                },
-              });
-
-              if (response.ok) {
-                setSent(true);
+              try {
+                const response = await fetch("https://formspree.io/f/mbdvwkzl", {
+                  method: "POST",
+                  body: formData,
+                  headers: { Accept: "application/json" },
+                });
+                if (!response.ok) {
+                  setFormStatus("error");
+                  return;
+                }
                 form.reset();
-                setTimeout(() => setSent(false), 2400);
-              } else {
-                alert("Failed to send message.");
+                setFormStatus("success");
+              } catch (error) {
+                console.error("Contact form submission failed", error);
+                setFormStatus("error");
+              } finally {
+                submissionInProgress.current = false;
               }
             }}
             className="clip-cut-lg space-y-5 border border-white/5 bg-bg-panel p-7"
@@ -688,6 +831,9 @@ function Contact() {
                   type={f.type}
                   placeholder={f.placeholder}
                   required
+                  minLength={f.id === "name" ? 2 : undefined}
+                  maxLength={f.id === "name" ? 80 : 254}
+                  autoComplete={f.id === "name" ? "name" : "email"}
                   className="clip-cut-sm border border-white/10 bg-bg px-4 py-3 font-mono text-sm text-text outline-none transition-colors focus:border-red-brand"
                 />
               </div>
@@ -701,18 +847,35 @@ function Contact() {
                 name="message"
                 placeholder="Tell me about the engagement..."
                 required
+                minLength={10}
+                maxLength={5000}
                 rows={5}
                 className="clip-cut-sm resize-none border border-white/10 bg-bg px-4 py-3 font-mono text-sm text-text outline-none transition-colors focus:border-red-brand"
               />
             </div>
             <motion.button
               type="submit"
+              disabled={formStatus === "submitting"}
               whileHover={{ y: -2 }}
               whileTap={{ scale: 0.97 }}
-              className="clip-cut-md inline-flex items-center gap-2.5 bg-red-brand px-7 py-3.5 font-mono text-[0.78rem] font-semibold uppercase tracking-[0.08em] text-[#0a0a0a] transition-shadow hover:shadow-[0_0_24px_var(--red-glow)]"
+              className="clip-cut-md inline-flex items-center gap-2.5 bg-red-brand px-7 py-3.5 font-mono text-[0.78rem] font-semibold uppercase tracking-[0.08em] text-[#0a0a0a] transition-shadow hover:shadow-[0_0_24px_var(--red-glow)] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {sent ? "Message Sent ✓" : "Send Message"}
+              {formStatus === "submitting"
+                ? "Submitting…"
+                : formStatus === "success"
+                  ? "Message Submitted ✓"
+                  : "Send Message"}
             </motion.button>
+            <p
+              aria-live="polite"
+              role={formStatus === "error" ? "alert" : "status"}
+              className="min-h-5 text-sm text-text-dim"
+            >
+              {formStatus === "success" &&
+                "The form service accepted your message."}
+              {formStatus === "error" &&
+                "The message could not be submitted. Please try again or contact me through a social link."}
+            </p>
           </form>
         </FadeUp>
       </div>

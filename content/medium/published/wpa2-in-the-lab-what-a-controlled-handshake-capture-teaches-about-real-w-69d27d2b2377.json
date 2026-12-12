@@ -1,0 +1,20 @@
+{
+  "id": "69d27d2b2377",
+  "slug": "wpa2-in-the-lab-what-a-controlled-handshake-capture-teaches-about-real-w-69d27d2b2377",
+  "canonicalUrl": "https://seifeldienahmad.medium.com/wpa2-in-the-lab-what-a-controlled-handshake-capture-teaches-about-real-world-security-69d27d2b2377",
+  "title": "WPA2 in the Lab: What a Controlled Handshake Capture Teaches About Real-World Security",
+  "excerpt": "A practical, ethical lab exercise to capture a WPA2 handshake and test offline cracking — and why the strongest defense is better protocols and better passwords. Excerpt (paste as the article intro): This article describes a controlled, eth",
+  "publishedAt": "2025-10-10T17:29:02.000Z",
+  "readingTimeMinutes": 1,
+  "tags": [
+    "wifi",
+    "labs",
+    "cybersecurity",
+    "wpa2",
+    "infosec"
+  ],
+  "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*W6zJV5AnIhtN9mdbnkpQUg.png",
+  "contentComplete": true,
+  "html": "<figure><img alt=\"\" src=\"https://cdn-images-1.medium.com/max/1024/1*W6zJV5AnIhtN9mdbnkpQUg.png\" /></figure><p>A practical, ethical lab exercise to capture a WPA2 handshake and test offline cracking — and why the strongest defense is better protocols and better passwords.</p><p>Excerpt (paste as the article intro): This article describes a controlled, ethical lab exercise designed to illustrate how WPA2 four-way handshakes work and why passphrase strength and modern protocols matter. The lab was conducted solely on my own equipment in an isolated environment — no third-party networks were targeted.</p><p>In the lab I set up a test access point and client, captured the WPA2 4-way handshake, and attempted offline password recovery with common wordlists to observe how quickly weak passphrases fall. The practical lessons are straightforward: even basic offline attacks succeed quickly against short, dictionary-based passphrases; conversely, longer multi-word passphrases and WPA3 (where supported) greatly increase practical security.</p><p>Below I summarize the lab objectives, the tools used for learning (conceptual only), key results, and recommended mitigation steps you can implement on production networks: enable WPA3 or 802.1X, use long/high-entropy passphrases, disable WPS, apply AES/CCMP only, segment guest and IoT networks, and keep firmware patched.</p><p>(Then continue with the technical body and sanitized screenshots, methodology, and mitigation checklist.)</p><img src=\"https://medium.com/_/stat?event=post.clientViewed&amp;referrerSource=full_rss&amp;postId=69d27d2b2377\" width=\"1\" height=\"1\" alt=\"\" />",
+  "contentHash": "13554087d7d4f843a68c00022e92ef6d657e01d90ccdb3d2fb2c8fb153aca8dc"
+}

@@ -1,13 +1,4 @@
 User-agent: *
 Allow: /
 
-# Sitemap: helps search engines crawl your site efficiently
-Sitemap: https://seifeldein.github.io/sitemap.xml
-
-# Optional: Control crawl rate (uncomment if needed)
-# Crawl-delay: 5
-
-# Future-proofing: block potential internal or sensitive folders
-# Disallow: /private/
-# Disallow: /drafts/
-# Disallow: /temp/
+Sitemap: https://seifeldienahmad-portfolio.vercel.app/sitemap.xml

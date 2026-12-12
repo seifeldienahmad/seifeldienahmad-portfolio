@@ -1,2 +1,7 @@
-.vercel
+.vercel/
 .env*
+node_modules/
+.output/
+dist/
+coverage/
+*.tsbuildinfo

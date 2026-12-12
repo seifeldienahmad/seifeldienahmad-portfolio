@@ -7,6 +7,7 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
+import { MotionConfig } from "motion/react";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { useEffect, type ReactNode } from "react";
@@ -36,7 +37,7 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
@@ -107,9 +108,6 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <meta name="google-site-verification" content="H5-F7c8IddP1mAZFTLWmidtG7hFyPQLEQSq3-jzMRKg" />
-        <title>0xdaphantom | Official Portfolio</title>
-        <meta name="description" content="The official personal website of Seif Eldien Ahmad Mohammad. Learn more about his work in cybersecurity, red teaming, and ethical hacking." />
-        <meta name="keywords" content="Seif Eldien Ahmad Mohammad, Red Teaming, Cybersecurity, Ethical Hacker, InfoSec" />
         <HeadContent />
         <script
           type="application/ld+json"
@@ -117,7 +115,7 @@ function RootShell({ children }: { children: ReactNode }) {
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "Person",
-              "@id": "https://seifeldienahmad-pi.vercel.app/#person",
+              "@id": "https://seifeldienahmad-portfolio.vercel.app/#person",
               "name": "Seif Eldien Ahmad Mohammad",
               "alternateName": [
                 "Seif Eldin Ahmad Mohammad",
@@ -126,8 +124,8 @@ function RootShell({ children }: { children: ReactNode }) {
                 "0xdaphantom",
                 "سيف الدين أحمد محمد"
               ],
-              "url": "https://seifeldienahmad-pi.vercel.app/",
-              "image": "https://seifeldienahmad-pi.vercel.app/assets/img/profile.jpeg",
+              "url": "https://seifeldienahmad-portfolio.vercel.app/",
+              "image": "https://seifeldienahmad-portfolio.vercel.app/profile.jpeg",
               "description": "Junior Penetration Tester focused on offensive security, Linux, networking, and security automation.",
               "jobTitle": "Junior Penetration Tester",
               "affiliation": {
@@ -177,7 +175,9 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Outlet />
+      <MotionConfig reducedMotion="user">
+        <Outlet />
+      </MotionConfig>
     </QueryClientProvider>
   );
 }

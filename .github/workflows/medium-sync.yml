@@ -1,0 +1,110 @@
+name: Sync public Medium articles
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: medium-article-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Synchronize public articles
+        id: sync
+        run: npm run medium:sync
+
+      - name: Test Medium content pipeline
+        run: npm test
+
+      - name: Validate production build
+        run: npm run build
+
+      - name: Inspect static article output
+        run: npm run verify:build
+
+      - name: Commit synchronized content
+        id: publish
+        run: |
+          git add content/medium sitemap.xml public/sitemap.xml
+          if git diff --cached --quiet -- content/medium sitemap.xml public/sitemap.xml; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: sync public Medium articles"
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger Vercel production deployment
+        id: deploy
+        if: steps.publish.outputs.changed == 'true' || github.event_name == 'workflow_dispatch' || github.run_attempt > 1
+        env:
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$VERCEL_DEPLOY_HOOK_URL" ]; then
+            echo "::error::Set the VERCEL_DEPLOY_HOOK_URL GitHub Actions secret before running Medium synchronization."
+            exit 1
+          fi
+
+          response="$(curl --fail-with-body --silent --show-error --max-time 30 \
+            --request POST "$VERCEL_DEPLOY_HOOK_URL")"
+          printf '%s' "$response" | node -e '
+            let body = "";
+            process.stdin.on("data", chunk => body += chunk);
+            process.stdin.on("end", () => {
+              const result = JSON.parse(body);
+              if (!result.job?.id || !result.job?.state) {
+                console.error("Vercel did not return a deployment job");
+                process.exit(1);
+              }
+              console.log(`Vercel deployment accepted: ${result.job.state}`);
+              console.log(`Vercel job ID: ${result.job.id}`);
+              console.log("The Vercel dashboard reports the eventual build/deployment result.");
+            });
+          '
+
+      - name: Record synchronization status
+        if: always()
+        env:
+          SYNC_RESULT: ${{ steps.sync.outcome }}
+          LAST_SUCCESS: ${{ steps.sync.outputs.last_successful_sync_at }}
+          NEW_ARTICLES: ${{ steps.sync.outputs.new_articles }}
+          UPDATED_ARTICLES: ${{ steps.sync.outputs.updated_articles }}
+          SKIPPED_ARTICLES: ${{ steps.sync.outputs.skipped_articles }}
+          FAILED_IMPORTS: ${{ steps.sync.outputs.failed_imports }}
+          PUBLISH_RESULT: ${{ steps.publish.outcome }}
+          DEPLOY_RESULT: ${{ steps.deploy.outcome }}
+        run: |
+          {
+            echo "## Medium synchronization"
+            echo "- Last synchronization attempt: $(date -u +%FT%TZ)"
+            echo "- Synchronization result: ${SYNC_RESULT:-not started}"
+            echo "- Last successful synchronization: ${LAST_SUCCESS:-unchanged; see previous successful run}"
+            echo "- New articles: ${NEW_ARTICLES:-unavailable}"
+            echo "- Updated articles: ${UPDATED_ARTICLES:-unavailable}"
+            echo "- Skipped feed items: ${SKIPPED_ARTICLES:-unavailable}"
+            echo "- Failed imports: ${FAILED_IMPORTS:-unavailable}"
+            echo "- Content publication result: ${PUBLISH_RESULT:-not started}"
+            echo "- Vercel deployment trigger result: ${DEPLOY_RESULT:-not triggered}"
+          } >> "$GITHUB_STEP_SUMMARY"

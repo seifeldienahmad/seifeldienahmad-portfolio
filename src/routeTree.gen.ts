@@ -14,6 +14,7 @@ import { Route as ExperienceIndexRouteImport } from './routes/experience/index'
 import { Route as ExperienceDevelopmentRouteImport } from './routes/experience/development'
 import { Route as ExperienceItRouteImport } from './routes/experience/it'
 import { Route as ExperiencePentestRouteImport } from './routes/experience/pentest'
+import { Route as ExperiencePentestWritingSlugRouteImport } from './routes/experience/pentest/writing/$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,28 +41,37 @@ const ExperiencePentestRoute = ExperiencePentestRouteImport.update({
   path: '/experience/pentest',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExperiencePentestWritingSlugRoute =
+  ExperiencePentestWritingSlugRouteImport.update({
+    id: '/writing/$slug',
+    path: '/writing/$slug',
+    getParentRoute: () => ExperiencePentestRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/experience/development': typeof ExperienceDevelopmentRoute
   '/experience/it': typeof ExperienceItRoute
-  '/experience/pentest': typeof ExperiencePentestRoute
+  '/experience/pentest': typeof ExperiencePentestRouteWithChildren
   '/experience/': typeof ExperienceIndexRoute
+  '/experience/pentest/writing/$slug': typeof ExperiencePentestWritingSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/experience/development': typeof ExperienceDevelopmentRoute
   '/experience/it': typeof ExperienceItRoute
-  '/experience/pentest': typeof ExperiencePentestRoute
+  '/experience/pentest': typeof ExperiencePentestRouteWithChildren
   '/experience': typeof ExperienceIndexRoute
+  '/experience/pentest/writing/$slug': typeof ExperiencePentestWritingSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/experience/development': typeof ExperienceDevelopmentRoute
   '/experience/it': typeof ExperienceItRoute
-  '/experience/pentest': typeof ExperiencePentestRoute
+  '/experience/pentest': typeof ExperiencePentestRouteWithChildren
   '/experience/': typeof ExperienceIndexRoute
+  '/experience/pentest/writing/$slug': typeof ExperiencePentestWritingSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -71,6 +81,7 @@ export interface FileRouteTypes {
     | '/experience/it'
     | '/experience/pentest'
     | '/experience/'
+    | '/experience/pentest/writing/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -78,6 +89,7 @@ export interface FileRouteTypes {
     | '/experience/it'
     | '/experience/pentest'
     | '/experience'
+    | '/experience/pentest/writing/$slug'
   id:
     | '__root__'
     | '/'
@@ -85,13 +97,14 @@ export interface FileRouteTypes {
     | '/experience/it'
     | '/experience/pentest'
     | '/experience/'
+    | '/experience/pentest/writing/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ExperienceDevelopmentRoute: typeof ExperienceDevelopmentRoute
   ExperienceItRoute: typeof ExperienceItRoute
-  ExperiencePentestRoute: typeof ExperiencePentestRoute
+  ExperiencePentestRoute: typeof ExperiencePentestRouteWithChildren
   ExperienceIndexRoute: typeof ExperienceIndexRoute
 }
 
@@ -132,14 +145,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExperiencePentestRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/experience/pentest/writing/$slug': {
+      id: '/experience/pentest/writing/$slug'
+      path: '/writing/$slug'
+      fullPath: '/experience/pentest/writing/$slug'
+      preLoaderRoute: typeof ExperiencePentestWritingSlugRouteImport
+      parentRoute: typeof ExperiencePentestRoute
+    }
   }
 }
+
+interface ExperiencePentestRouteChildren {
+  ExperiencePentestWritingSlugRoute: typeof ExperiencePentestWritingSlugRoute
+}
+
+const ExperiencePentestRouteChildren: ExperiencePentestRouteChildren = {
+  ExperiencePentestWritingSlugRoute: ExperiencePentestWritingSlugRoute,
+}
+
+const ExperiencePentestRouteWithChildren =
+  ExperiencePentestRoute._addFileChildren(ExperiencePentestRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ExperienceDevelopmentRoute: ExperienceDevelopmentRoute,
   ExperienceItRoute: ExperienceItRoute,
-  ExperiencePentestRoute: ExperiencePentestRoute,
+  ExperiencePentestRoute: ExperiencePentestRouteWithChildren,
   ExperienceIndexRoute: ExperienceIndexRoute,
 }
 export const routeTree = rootRouteImport

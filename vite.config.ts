@@ -5,11 +5,25 @@
 //     error logger plugins, and sandbox detection (port/host/strictPort).
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import publishedArticles from "./content/medium/registry.json";
+
+const publicArticles = publishedArticles.filter((article) => article.published);
 
 export default defineConfig({
+  nitro: false,
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+    prerender: {
+      enabled: true,
+      autoStaticPathsDiscovery: true,
+      failOnError: true,
+    },
+    pages: publicArticles.map((article) => ({
+      path: `/experience/pentest/writing/${article.slug}`,
+      prerender: { enabled: true },
+    })),
+    sitemap: { enabled: false },
   },
 });

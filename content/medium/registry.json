@@ -1,0 +1,180 @@
+[
+  {
+    "published": true,
+    "id": "5dde1428c912",
+    "slug": "from-double-click-to-execution-understanding-windows-processes-and-threa-5dde1428c912",
+    "canonicalUrl": "https://seifeldienahmad.medium.com/from-double-click-to-execution-understanding-windows-processes-and-threads-5dde1428c912",
+    "title": "From Double-Click to Execution: Understanding Windows Processes and Threads",
+    "excerpt": "A practical journey into how Windows transforms an executable file into a running application. This article is part of my “Enterprise Windows Administration Journey” series, where I document my progress in building practical IT Support and ",
+    "publishedAt": "2026-07-09T13:45:34.000Z",
+    "readingTimeMinutes": 12,
+    "tags": [
+      "operating-systems",
+      "system-administration",
+      "cybersecurity",
+      "learning-in-public",
+      "windows"
+    ],
+    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*aQOyB5pA6jkFGjJZ6MTHzQ.png"
+  },
+  {
+    "published": true,
+    "id": "7a135858503f",
+    "slug": "echotrace-level-1-write-up-7a135858503f",
+    "canonicalUrl": "https://seifeldienahmad.medium.com/echotrace-level-1-write-up-7a135858503f",
+    "title": "EchoTrace — Level 1 Write-up",
+    "excerpt": "Challenge Design The Forgotten Commit This write-up outlines the intended solution path for EchoTrace Level 1 and demonstrates how small operational security mistakes can cascade during an investigation. Challenge Overview: EchoTrace Level ",
+    "publishedAt": "2026-05-29T21:17:05.000Z",
+    "readingTimeMinutes": 3,
+    "tags": [
+      "cybersecurity",
+      "ctf-walkthrough",
+      "0xdaphantom",
+      "0xsechead"
+    ],
+    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*-iUpW_idh1kDnaQ8wjkUbg.png"
+  },
+  {
+    "published": true,
+    "id": "5e896594bbd0",
+    "slug": "just-shipped-a-major-update-for-ghost0-assistant-my-local-ai-powered-pen-5e896594bbd0",
+    "canonicalUrl": "https://seifeldienahmad.medium.com/just-shipped-a-major-update-for-ghost0-assistant-my-local-ai-powered-penetration-testing-5e896594bbd0",
+    "title": "Just shipped a major update for ghost0 Assistant — my local AI-powered penetration testing…",
+    "excerpt": "ghost0 v1.1 Just shipped a major update for ghost0 Assistant — my local AI-powered penetration testing assistant built for offensive security workflows, CTFs, and tactical reconnaissance. GitHub: https://github.com/SeifEldienAhmad/ghost0-As",
+    "publishedAt": "2026-05-24T14:26:03.000Z",
+    "readingTimeMinutes": 2,
+    "tags": [
+      "ai",
+      "local-model",
+      "cybersecurity",
+      "0xdaphantom",
+      "penetration-testing"
+    ],
+    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*laACwL09p7niBQF-FqLsjA.png"
+  },
+  {
+    "published": true,
+    "id": "d2edda8275f7",
+    "slug": "it-technical-support-program-at-the-national-telecommunication-institute-d2edda8275f7",
+    "canonicalUrl": "https://seifeldienahmad.medium.com/it-technical-support-program-at-the-national-telecommunication-institute-nti-d2edda8275f7",
+    "title": "IT Technical Support program at the National Telecommunication Institute (NTI)",
+    "excerpt": "I’ve just completed an intensive 120-hour Professional Skills & IT Technical Support program at the National Telecommunication Institute (NTI) 🎓 This journey strengthened both my technical foundation and professional skills , with a strong",
+    "publishedAt": "2026-02-09T17:13:40.000Z",
+    "readingTimeMinutes": 1,
+    "tags": [
+      "networking",
+      "it-support",
+      "windows-server",
+      "red-teaming",
+      "cybersecurity"
+    ],
+    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*ZCUl7SNiHvWAH6SGyQ7GVA.png"
+  },
+  {
+    "published": true,
+    "id": "2f33f2ea0c14",
+    "slug": "packet-level-security-how-to-monitor-and-detect-network-attacks-with-nma-2f33f2ea0c14",
+    "canonicalUrl": "https://seifeldienahmad.medium.com/packet-level-security-how-to-monitor-and-detect-network-attacks-with-nmap-and-wireshark-2f33f2ea0c14",
+    "title": "Packet-Level Security: How to Monitor and Detect Network Attacks with Nmap and Wireshark",
+    "excerpt": "A Step-by-Step Lab for Understanding SYN Scans, Session Flow, and Implementing IDS Logic Introduction Network security is fundamentally a battle fought at the packet level. This write-up details a hands-on lab designed to move beyond theory",
+    "publishedAt": "2025-10-13T17:25:28.000Z",
+    "readingTimeMinutes": 3,
+    "tags": [
+      "defense",
+      "cyberse",
+      "hands-on-learning",
+      "practical-growth",
+      "internships"
+    ],
+    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*KLF7EbkeDMsS0n6Tr1gncg.png"
+  },
+  {
+    "published": true,
+    "id": "69d27d2b2377",
+    "slug": "wpa2-in-the-lab-what-a-controlled-handshake-capture-teaches-about-real-w-69d27d2b2377",
+    "canonicalUrl": "https://seifeldienahmad.medium.com/wpa2-in-the-lab-what-a-controlled-handshake-capture-teaches-about-real-world-security-69d27d2b2377",
+    "title": "WPA2 in the Lab: What a Controlled Handshake Capture Teaches About Real-World Security",
+    "excerpt": "A practical, ethical lab exercise to capture a WPA2 handshake and test offline cracking — and why the strongest defense is better protocols and better passwords. Excerpt (paste as the article intro): This article describes a controlled, eth",
+    "publishedAt": "2025-10-10T17:29:02.000Z",
+    "readingTimeMinutes": 1,
+    "tags": [
+      "wifi",
+      "labs",
+      "cybersecurity",
+      "wpa2",
+      "infosec"
+    ],
+    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*W6zJV5AnIhtN9mdbnkpQUg.png"
+  },
+  {
+    "published": true,
+    "id": "78b21f6f8432",
+    "slug": "lab-report-responsible-testing-of-a-turnkey-cctv-appliance-discovery-val-78b21f6f8432",
+    "canonicalUrl": "https://seifeldienahmad.medium.com/lab-report-responsible-testing-of-a-turnkey-cctv-appliance-discovery-validation-mitigation-78b21f6f8432",
+    "title": "Lab Report — Responsible Testing of a TurnKey CCTV Appliance (Discovery → Validation → Mitigation)",
+    "excerpt": ",cctv Lab Report — Responsible Testing of a TurnKey CCTV Appliance (Discovery → Validation → Mitigation) Intro IoT and CCTV appliances are increasingly used in both consumer and enterprise environments. Many of these appliances ship as preb",
+    "publishedAt": "2025-10-09T17:19:34.000Z",
+    "readingTimeMinutes": 3,
+    "tags": [
+      "vulnerability-management",
+      "infosec",
+      "responsible-disclosure",
+      "iot-security"
+    ],
+    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*ednuYNfYo8i1fLv3KTdblA.png"
+  },
+  {
+    "published": true,
+    "id": "0cd14b332741",
+    "slug": "website-hacking-project-from-exploitation-to-mitigation-0cd14b332741",
+    "canonicalUrl": "https://seifeldienahmad.medium.com/website-hacking-project-from-exploitation-to-mitigation-0cd14b332741",
+    "title": "Website Hacking Project: From Exploitation to Mitigation",
+    "excerpt": "During my internship, I had the opportunity to work on a Website Hacking Project . The main goal was to understand how attackers exploit vulnerabilities in web applications, but more importantly, how defenders can implement strategies to re",
+    "publishedAt": "2025-09-25T16:33:59.000Z",
+    "readingTimeMinutes": 2,
+    "tags": [
+      "internships",
+      "web-exploitation",
+      "cybersecurity",
+      "sql-injection",
+      "web-penetration-testing"
+    ],
+    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*4chklctugZfBuz97BwqtJg.png"
+  },
+  {
+    "published": true,
+    "id": "5a4cc2377dc7",
+    "slug": "from-discovery-to-defense-finishing-a-penetration-testing-project-on-met-5a4cc2377dc7",
+    "canonicalUrl": "https://seifeldienahmad.medium.com/from-discovery-to-defense-finishing-a-penetration-testing-project-on-metasploitable2-5a4cc2377dc7",
+    "title": "From Discovery to Defense: Finishing a Penetration Testing Project on Metasploitable2",
+    "excerpt": "I recently completed my second internship project that walked me through a complete penetration testing cycle using Kali Linux against a Metasploitable2 VM. The experience was a great reinforcement of the methodology: discover, verify, expl",
+    "publishedAt": "2025-09-13T12:06:25.000Z",
+    "readingTimeMinutes": 2,
+    "tags": [
+      "hands-on-learning",
+      "penetration-testing",
+      "internships",
+      "cybersecurity",
+      "cybersecurity-project"
+    ],
+    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*Gz_qCtaTtXbFmV-RjDuIsg.png"
+  },
+  {
+    "published": true,
+    "id": "968b10b49ada",
+    "slug": "cracking-my-first-password-hashes-a-red-teaming-learning-experience-968b10b49ada",
+    "canonicalUrl": "https://seifeldienahmad.medium.com/cracking-my-first-password-hashes-a-red-teaming-learning-experience-968b10b49ada",
+    "title": "Cracking My First Password Hashes — A Red Teaming Learning Experience",
+    "excerpt": "Cracking My First Password Hashes — A Red Teaming Learning Experience Introduction As part of my internship at Young Cyber Knights Foundation, I recently completed my first hands-on project: Password Cracking on Metasploitable2. The goal wa",
+    "publishedAt": "2025-09-06T12:29:08.000Z",
+    "readingTimeMinutes": 2,
+    "tags": [
+      "red-team",
+      "internships",
+      "training",
+      "cybersecurity",
+      "offsec"
+    ],
+    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*wSuX8sTt648YOLg-07v2Ew.png"
+  }
+]

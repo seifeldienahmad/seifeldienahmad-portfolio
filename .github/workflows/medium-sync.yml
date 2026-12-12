@@ -41,24 +41,24 @@ jobs:
       - name: Inspect static article output
         run: npm run verify:build
 
-      - name: Commit synchronized content
+      - name: Commit synchronized content and lifecycle state
         id: publish
         run: |
-          git add content/medium sitemap.xml public/sitemap.xml
-          if git diff --cached --quiet -- content/medium sitemap.xml public/sitemap.xml; then
+          git add content/medium .github/medium-sync-state.json sitemap.xml public/sitemap.xml
+          if git diff --cached --quiet -- content/medium .github/medium-sync-state.json sitemap.xml public/sitemap.xml; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: sync public Medium articles"
+          git commit -m "chore: sync Medium publication state"
           git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
       - name: Trigger Vercel production deployment
         id: deploy
-        if: steps.publish.outputs.changed == 'true' || github.event_name == 'workflow_dispatch' || github.run_attempt > 1
+        if: steps.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch' || github.run_attempt > 1
         env:
           VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
         run: |
@@ -93,6 +93,10 @@ jobs:
           UPDATED_ARTICLES: ${{ steps.sync.outputs.updated_articles }}
           SKIPPED_ARTICLES: ${{ steps.sync.outputs.skipped_articles }}
           FAILED_IMPORTS: ${{ steps.sync.outputs.failed_imports }}
+          UNPUBLISHED_ARTICLES: ${{ steps.sync.outputs.unpublished_articles }}
+          CHECKED_ARTICLES: ${{ steps.sync.outputs.checked_articles }}
+          PENDING_VERIFICATIONS: ${{ steps.sync.outputs.pending_verifications }}
+          FAILED_VERIFICATIONS: ${{ steps.sync.outputs.failed_verifications }}
           PUBLISH_RESULT: ${{ steps.publish.outcome }}
           DEPLOY_RESULT: ${{ steps.deploy.outcome }}
         run: |
@@ -105,6 +109,10 @@ jobs:
             echo "- Updated articles: ${UPDATED_ARTICLES:-unavailable}"
             echo "- Skipped feed items: ${SKIPPED_ARTICLES:-unavailable}"
             echo "- Failed imports: ${FAILED_IMPORTS:-unavailable}"
+            echo "- Articles checked: ${CHECKED_ARTICLES:-unavailable}"
+            echo "- Pending removal verifications: ${PENDING_VERIFICATIONS:-unavailable}"
+            echo "- Failed availability checks: ${FAILED_VERIFICATIONS:-unavailable}"
+            echo "- Newly unpublished articles: ${UNPUBLISHED_ARTICLES:-0}"
             echo "- Content publication result: ${PUBLISH_RESULT:-not started}"
             echo "- Vercel deployment trigger result: ${DEPLOY_RESULT:-not triggered}"
           } >> "$GITHUB_STEP_SUMMARY"

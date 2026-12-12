@@ -21,17 +21,21 @@ The Pentesting experience page lists public articles from the Medium account
 `@seifeldienahmad`. GitHub Actions reads its public RSS feed hourly. The sync
 script validates each Medium URL and publication date, sanitizes article HTML,
 and writes the published registry and per-article content under
-`content/medium/`. No Medium credentials or visitor-time Medium requests are
-used.
+`content/medium/`. RSS is used only for discovery and updates; articles absent
+from a feed response are retained. The workflow separately checks saved
+canonical Medium URLs in small, rate-limited batches using ordinary public
+article pages. No Medium credentials or visitor-time Medium requests are used.
 
-The workflow retains previously imported articles if the RSS feed fails or
-stops listing them. It updates articles when RSS content changes; it does not
-automatically unpublish articles based on a missing feed entry because the feed
-may be incomplete. An article should only be removed after its publication
-status has been confirmed at Medium. For an explicit unpublish, first confirm
-the public Medium URL is no longer available, then remove that article's
-registry entry and matching file under `content/medium/published/` in one
-content change. Never unpublish based only on a feed failure or omission.
+One public 404 or 410 only marks an article `pending_verification`. A second
+such response in a separate synchronization run confirms removal. Successful
+article metadata checks restore the `published` state; network, timeout,
+permission, rate-limit, server, and ambiguous page responses never unpublish
+content. Lifecycle counters and ID-only tombstones are persisted in
+`.github/medium-sync-state.json`; that operational file is not imported into
+the app or copied into the static output. Confirmed removals delete the cached
+article JSON, update the public registry and sitemaps, and prevent later RSS
+re-imports. Article images are referenced from Medium's public CDN and are not
+locally cached.
 
 ### One-time deployment setup
 
@@ -45,13 +49,16 @@ content change. Never unpublish based only on a feed failure or omission.
    initial import and Vercel hook. Subsequent checks run hourly without manual
    action.
 
-When new or changed articles are imported, the workflow commits the sanitized
-content to `main` and triggers the Vercel hook. Its response confirms that a
-deployment was accepted; the Vercel dashboard reports whether the asynchronous
-build ultimately succeeded. If a run fails after the content commit, use
-**Re-run jobs** or dispatch the workflow again to safely retry the deployment.
-The workflow summary and logs include the last successful sync time and counts
-of added, updated, skipped, and failed imports. They never include the hook URL.
+When public content changes (including a confirmed removal), the workflow
+commits the content and lifecycle state to `main` and triggers the Vercel hook.
+Its response confirms that a deployment was accepted; the Vercel dashboard
+reports whether the asynchronous build/deployment ultimately succeeded. If a
+run fails after the content commit, use **Re-run jobs** or dispatch the
+workflow again to safely retry the deployment; the persisted tombstone survives
+that retry. The workflow summary and logs include the last successful sync
+time, reconciliation outcomes, and counts of added, updated, skipped, failed,
+and unpublished articles. They never include the hook URL or canonical article
+URLs.
 
 GitHub Actions is used instead of a Vercel Cron Function because this site
 publishes article content as build inputs: a serverless function's filesystem
@@ -66,7 +73,8 @@ configurable in `.github/workflows/medium-sync.yml`.
   published article.
 - Article slugs are descriptive and include the stable Medium story ID.
 - Article pages use the original Medium URL as their canonical URL.
-- Only items returned as published in the public RSS feed are imported.
+- RSS entries are imported unless their Medium ID has a confirmed deletion
+  tombstone; RSS absence never removes an existing article.
 
 The current feed provides full content for the articles it lists. If Medium
 omits or truncates older articles, an official Medium account export may be

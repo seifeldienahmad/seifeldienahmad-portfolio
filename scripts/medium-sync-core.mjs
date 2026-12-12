@@ -179,6 +179,191 @@ export function sanitizeArticleHtml(html) {
   return sanitizeHtml(html, sanitizerOptions);
 }
 
+async function readHtmlLimited(response, maxBytes) {
+  if (!response.body) {
+    return null;
+  }
+  const reader = response.body.getReader();
+  const chunks = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) {
+        return Buffer.concat(chunks).toString("utf8");
+      }
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(Buffer.from(value));
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+async function fetchPublicMediumPage(articleUrl, fetchImpl, signal) {
+  let url = articleUrl;
+  for (let redirects = 0; redirects <= 3; redirects += 1) {
+    const response = await fetchImpl(url, {
+      redirect: "manual",
+      signal,
+      headers: { accept: "text/html,application/xhtml+xml" },
+    });
+    if (response.status < 300 || response.status >= 400) {
+      return response;
+    }
+
+    const location = response.headers.get("location");
+    if (!location || redirects === 3) {
+      return null;
+    }
+    let redirectedUrl;
+    try {
+      redirectedUrl = new URL(location, url);
+    } catch {
+      return null;
+    }
+    const safeRedirect = safeMediumUrl(redirectedUrl.toString());
+    if (!safeRedirect) {
+      return null;
+    }
+    await response.body?.cancel();
+    url = safeRedirect;
+  }
+  return null;
+}
+
+function canonicalLinkMatches(html, canonicalUrl) {
+  for (const tag of html.matchAll(/<link\b[^>]*>/gi)) {
+    const attributes = Object.fromEntries(
+      [...tag[0].matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map(
+        (match) => [
+          match[1].toLowerCase(),
+          (match[2] ?? match[3]).replace(/&amp;/gi, "&"),
+        ],
+      ),
+    );
+    if (
+      attributes.rel?.toLowerCase().split(/\s+/).includes("canonical") &&
+      safeMediumUrl(attributes.href)?.toString() === canonicalUrl
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export async function verifyMediumArticleAvailability(
+  canonicalUrl,
+  {
+    fetchImpl = globalThis.fetch,
+    timeoutMs = 15_000,
+    maxHtmlBytes = 1024 * 1024,
+  } = {},
+) {
+  const articleUrl = safeMediumUrl(canonicalUrl);
+  if (!articleUrl || articleUrl.toString() !== canonicalUrl) {
+    return { outcome: "ambiguous" };
+  }
+
+  let response;
+  try {
+    response = await fetchPublicMediumPage(
+      articleUrl,
+      fetchImpl,
+      AbortSignal.timeout(timeoutMs),
+    );
+  } catch {
+    return { outcome: "temporary_failure" };
+  }
+  if (!response) {
+    return { outcome: "ambiguous" };
+  }
+
+  if (response.status === 404 || response.status === 410) {
+    return { outcome: "not_found" };
+  }
+  if (response.status !== 200) {
+    return { outcome: "temporary_failure" };
+  }
+
+  const contentType = response.headers.get("content-type") ?? "";
+  if (!/text\/html/i.test(contentType)) {
+    return { outcome: "ambiguous" };
+  }
+
+  let html;
+  try {
+    html = await readHtmlLimited(response, maxHtmlBytes);
+  } catch {
+    return { outcome: "temporary_failure" };
+  }
+  if (
+    !html ||
+    !canonicalLinkMatches(html, articleUrl.toString()) ||
+    !/<article\b|data-post-id=|["']@type["']\s*:\s*["'](?:Article|BlogPosting)["']/i.test(
+      html,
+    )
+  ) {
+    return { outcome: "ambiguous" };
+  }
+  return { outcome: "available" };
+}
+
+export function reconcileArticleVerification(
+  articleId,
+  previous,
+  verification,
+  cycleId,
+  now = new Date(),
+) {
+  if (verification.outcome === "available") {
+    return { state: "published", record: null, confirmedRemoved: false };
+  }
+
+  if (verification.outcome === "not_found") {
+    const confirmedRemovalObservations =
+      previous?.lastOutcome === "not_found" && previous.lastCycleId !== cycleId
+        ? previous.confirmedRemovalObservations + 1
+        : previous?.lastOutcome === "not_found"
+          ? previous.confirmedRemovalObservations
+          : 1;
+    if (confirmedRemovalObservations >= 2) {
+      return { state: "unpublished", record: null, confirmedRemoved: true };
+    }
+    return {
+      state: "pending_verification",
+      record: {
+        state: "pending_verification",
+        confirmedRemovalObservations,
+        lastOutcome: "not_found",
+        lastCycleId: cycleId,
+        lastCheckedAt: now.toISOString(),
+      },
+      confirmedRemoved: false,
+    };
+  }
+
+  const state =
+    verification.outcome === "ambiguous"
+      ? "pending_verification"
+      : "verification_failed";
+  return {
+    state,
+    record: {
+      state,
+      confirmedRemovalObservations: 0,
+      lastOutcome: verification.outcome,
+      lastCycleId: cycleId,
+      lastCheckedAt: now.toISOString(),
+    },
+    confirmedRemoved: false,
+  };
+}
+
 function plainText(html) {
   return html
     .replace(/<br\s*\/?>/gi, " ")

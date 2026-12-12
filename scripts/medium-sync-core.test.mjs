@@ -2,9 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   parseMediumFeed,
+  reconcileArticleVerification,
   sanitizeArticleHtml,
   slugForArticle,
   uniqueArticleSlug,
+  verifyMediumArticleAvailability,
 } from "./medium-sync-core.mjs";
 
 const publishedAt = "2026-10-12T10:00:00Z";
@@ -133,4 +135,117 @@ test("sanitizer preserves article structure, safe images, captions, and code", (
   assert.match(clean, /<figcaption>Caption<\/figcaption>/);
   assert.match(clean, /<pre><code>printf safe<\/code><\/pre>/);
   assert.match(clean, /<blockquote><p>Quote<\/p><\/blockquote>/);
+});
+
+test("public Medium article metadata confirms availability", async () => {
+  const canonicalUrl =
+    "https://seifeldienahmad.medium.com/safe-article-0123456789ab";
+  const html = `<html><head><link rel="canonical" href="${canonicalUrl}"></head><body><article>Public article</article></body></html>`;
+  const result = await verifyMediumArticleAvailability(canonicalUrl, {
+    fetchImpl: async () =>
+      new Response(html, {
+        headers: { "content-type": "text/html; charset=utf-8" },
+      }),
+  });
+  assert.deepEqual(result, { outcome: "available" });
+});
+
+test("ambiguous HTTP 200 pages are not treated as available or removed", async () => {
+  const canonicalUrl =
+    "https://seifeldienahmad.medium.com/safe-article-0123456789ab";
+  const verification = await verifyMediumArticleAvailability(canonicalUrl, {
+    fetchImpl: async () =>
+      new Response("<html><body>Verification required</body></html>", {
+        headers: { "content-type": "text/html" },
+      }),
+  });
+  assert.equal(verification.outcome, "ambiguous");
+  assert.equal(
+    reconcileArticleVerification(
+      "0123456789ab",
+      undefined,
+      verification,
+      "cycle-1",
+    ).state,
+    "pending_verification",
+  );
+});
+
+test("availability checks do not follow redirects outside Medium", async () => {
+  const canonicalUrl =
+    "https://seifeldienahmad.medium.com/safe-article-0123456789ab";
+  let requests = 0;
+  const result = await verifyMediumArticleAvailability(canonicalUrl, {
+    fetchImpl: async () => {
+      requests += 1;
+      return new Response(null, {
+        status: 302,
+        headers: { location: "https://example.com/redirected" },
+      });
+    },
+  });
+  assert.equal(result.outcome, "ambiguous");
+  assert.equal(requests, 1);
+});
+
+test("a single 404 is pending and two separate 404 cycles confirm removal", async () => {
+  const articleId = "0123456789ab";
+  const first = reconcileArticleVerification(
+    articleId,
+    undefined,
+    { outcome: "not_found" },
+    "cycle-1",
+    new Date("2026-12-01T00:00:00Z"),
+  );
+  assert.equal(first.state, "pending_verification");
+  assert.equal(first.confirmedRemoved, false);
+
+  const sameCycle = reconcileArticleVerification(
+    articleId,
+    first.record,
+    { outcome: "not_found" },
+    "cycle-1",
+  );
+  assert.equal(sameCycle.confirmedRemoved, false);
+
+  const second = reconcileArticleVerification(
+    articleId,
+    first.record,
+    { outcome: "not_found" },
+    "cycle-2",
+    new Date("2026-12-01T01:00:00Z"),
+  );
+  assert.equal(second.state, "unpublished");
+  assert.equal(second.confirmedRemoved, true);
+});
+
+test("temporary availability failures reset removal evidence without unpublishing", async () => {
+  const canonicalUrl =
+    "https://seifeldienahmad.medium.com/safe-article-0123456789ab";
+  for (const status of [403, 429, 500, 503]) {
+    const verification = await verifyMediumArticleAvailability(canonicalUrl, {
+      fetchImpl: async () =>
+        new Response("Temporary failure", {
+          status,
+          headers: { "content-type": "text/html" },
+        }),
+    });
+    assert.equal(verification.outcome, "temporary_failure");
+    const result = reconcileArticleVerification(
+      "0123456789ab",
+      { lastOutcome: "not_found", confirmedRemovalObservations: 1 },
+      verification,
+      `cycle-${status}`,
+    );
+    assert.equal(result.state, "verification_failed");
+    assert.equal(result.confirmedRemoved, false);
+    assert.equal(result.record.confirmedRemovalObservations, 0);
+  }
+
+  const timeout = await verifyMediumArticleAvailability(canonicalUrl, {
+    fetchImpl: async () => {
+      throw new Error("request timed out");
+    },
+  });
+  assert.equal(timeout.outcome, "temporary_failure");
 });

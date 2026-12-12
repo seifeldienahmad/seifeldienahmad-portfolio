@@ -1,24 +1,36 @@
-import { createHash } from "node:crypto";
-import { mkdir, open, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { createHash, randomUUID } from "node:crypto";
+import {
+  mkdir,
+  open,
+  readdir,
+  readFile,
+  rename,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   ARTICLE_SLUG_PATTERN,
   MEDIUM_FEED_URL,
   parseMediumFeed,
+  reconcileArticleVerification,
   sanitizeArticleHtml,
   uniqueArticleSlug,
+  verifyMediumArticleAvailability,
 } from "./medium-sync-core.mjs";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const contentDir = path.join(root, "content", "medium");
-const articleDir = path.join(contentDir, "published");
-const registryPath = path.join(contentDir, "registry.json");
-const lockPath = path.join(contentDir, ".sync.lock");
+const defaultRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
 const siteOrigin = "https://seifeldienahmad-portfolio.vercel.app";
 
-async function fetchFeed(url) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+async function fetchFeed(url, fetchImpl) {
+  const response = await fetchImpl(url, {
+    signal: AbortSignal.timeout(15_000),
+    headers: { accept: "application/rss+xml,application/xml,text/xml" },
+  });
   if (!response.ok) {
     throw new Error(`Medium RSS request failed with HTTP ${response.status}`);
   }
@@ -45,7 +57,7 @@ async function fetchFeed(url) {
   return Buffer.concat(chunks).toString("utf8");
 }
 
-async function readRegistry() {
+async function readRegistryAt(registryPath) {
   try {
     const parsed = JSON.parse(await readFile(registryPath, "utf8"));
     if (!Array.isArray(parsed)) {
@@ -75,7 +87,7 @@ async function readRegistry() {
   }
 }
 
-async function readArticle(slug) {
+async function readArticle(articleDir, slug) {
   if (!ARTICLE_SLUG_PATTERN.test(slug)) {
     throw new Error(`Refusing malformed article slug from registry: ${slug}`);
   }
@@ -92,12 +104,13 @@ async function readArticle(slug) {
 }
 
 async function atomicWrite(filePath, data) {
+  await mkdir(path.dirname(filePath), { recursive: true });
   const tempPath = `${filePath}.${process.pid}.tmp`;
   await writeFile(tempPath, data, { encoding: "utf8", flag: "wx" });
   await rename(tempPath, filePath);
 }
 
-function sitemapXml(articles) {
+export function sitemapXml(articles) {
   const routes = [
     "/",
     "/experience",
@@ -112,6 +125,82 @@ function sitemapXml(articles) {
     .join("\n")}\n</urlset>\n`;
 }
 
+async function readSyncState(statePath) {
+  try {
+    const state = JSON.parse(await readFile(statePath, "utf8"));
+    if (
+      !state ||
+      typeof state !== "object" ||
+      !state.articles ||
+      typeof state.articles !== "object" ||
+      Array.isArray(state.articles) ||
+      !state.tombstones ||
+      typeof state.tombstones !== "object" ||
+      Array.isArray(state.tombstones)
+    ) {
+      throw new Error("Medium synchronization state has an invalid shape");
+    }
+    for (const [id, record] of Object.entries(state.articles)) {
+      if (
+        !/^[a-f0-9]{12}$/.test(id) ||
+        !record ||
+        !["pending_verification", "verification_failed"].includes(
+          record.state,
+        ) ||
+        !Number.isInteger(record.confirmedRemovalObservations) ||
+        record.confirmedRemovalObservations < 0 ||
+        record.confirmedRemovalObservations > 1 ||
+        !["not_found", "ambiguous", "temporary_failure"].includes(
+          record.lastOutcome,
+        ) ||
+        (record.state === "pending_verification" &&
+          !["not_found", "ambiguous"].includes(record.lastOutcome)) ||
+        (record.state === "verification_failed" &&
+          record.lastOutcome !== "temporary_failure") ||
+        typeof record.lastCycleId !== "string"
+      ) {
+        throw new Error(
+          "Medium synchronization state has an invalid article record",
+        );
+      }
+    }
+    for (const [id, record] of Object.entries(state.tombstones)) {
+      if (
+        !/^[a-f0-9]{12}$/.test(id) ||
+        record?.state !== "unpublished" ||
+        typeof record.removedAt !== "string"
+      ) {
+        throw new Error(
+          "Medium synchronization state has an invalid tombstone",
+        );
+      }
+    }
+    return state;
+  } catch (error) {
+    if (error?.code === "ENOENT") {
+      return { articles: {}, tombstones: {} };
+    }
+    throw error;
+  }
+}
+
+function reconciliationBatch(articles, batchSize, now) {
+  if (articles.length <= batchSize) {
+    return articles;
+  }
+  const batchCount = Math.ceil(articles.length / batchSize);
+  const hour = Math.floor(now.getTime() / (60 * 60 * 1000));
+  const start = (hour % batchCount) * batchSize;
+  return articles.slice(start, start + batchSize);
+}
+
+function boundedPositiveInteger(value, fallback, maximum) {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0
+    ? Math.min(parsed, maximum)
+    : fallback;
+}
+
 async function writeGitHubOutput(values) {
   if (!process.env.GITHUB_OUTPUT) {
     return;
@@ -122,7 +211,32 @@ async function writeGitHubOutput(values) {
   await writeFile(process.env.GITHUB_OUTPUT, `${output}\n`, { flag: "a" });
 }
 
-export async function syncMedium({ feedUrl = MEDIUM_FEED_URL } = {}) {
+export async function syncMedium({
+  feedUrl = MEDIUM_FEED_URL,
+  root = defaultRoot,
+  fetchImpl = globalThis.fetch,
+  now = () => new Date(),
+  cycleId = `${Date.now()}-${process.pid}-${randomUUID()}`,
+  batchSize = boundedPositiveInteger(
+    process.env.MEDIUM_RECONCILIATION_BATCH_SIZE,
+    10,
+    100,
+  ),
+  requestIntervalMs = boundedPositiveInteger(
+    process.env.MEDIUM_REQUEST_INTERVAL_MS,
+    1000,
+    10_000,
+  ),
+  sleep = (milliseconds) =>
+    new Promise((resolve) => setTimeout(resolve, milliseconds)),
+  log = (message) => console.log(message),
+} = {}) {
+  const contentDir = path.join(root, "content", "medium");
+  const articleDir = path.join(contentDir, "published");
+  const registryPath = path.join(contentDir, "registry.json");
+  const statePath = path.join(root, ".github", "medium-sync-state.json");
+  const lockPath = path.join(contentDir, ".sync.lock");
+  const syncTime = now();
   await mkdir(contentDir, { recursive: true });
   const lock = await open(lockPath, "wx").catch((error) => {
     if (error.code === "EEXIST") {
@@ -132,12 +246,26 @@ export async function syncMedium({ feedUrl = MEDIUM_FEED_URL } = {}) {
   });
 
   try {
-    const previousRegistry = await readRegistry();
+    const [allPreviousRegistry, syncState, previousStateSource] =
+      await Promise.all([
+        readRegistryAt(registryPath),
+        readSyncState(statePath),
+        readFile(statePath, "utf8").catch((error) => {
+          if (error?.code === "ENOENT") return "";
+          throw error;
+        }),
+      ]);
+    const tombstones = syncState.tombstones;
+    const previousRegistry = allPreviousRegistry.filter(
+      (item) => !tombstones[item.id],
+    );
     const previousByUrl = new Map(
       previousRegistry.map((item) => [item.canonicalUrl, item]),
     );
-    const xml = await fetchFeed(feedUrl);
-    const { articles: discovered, skipped } = parseMediumFeed(xml);
+    const xml = await fetchFeed(feedUrl, fetchImpl);
+    const { articles: discovered, skipped } = parseMediumFeed(xml, {
+      now: syncTime,
+    });
     const registryByUrl = new Map(previousByUrl);
     const slugOwners = new Map(
       previousRegistry.map((article) => [article.slug, article.canonicalUrl]),
@@ -145,10 +273,21 @@ export async function syncMedium({ feedUrl = MEDIUM_FEED_URL } = {}) {
     let newArticles = 0;
     let updatedArticles = 0;
     let failedImports = 0;
+    let unpublishedArticles = 0;
 
     await mkdir(articleDir, { recursive: true });
 
     for (const incoming of discovered) {
+      if (tombstones[incoming.id]) {
+        log(
+          JSON.stringify({
+            articleId: incoming.id,
+            state: "unpublished",
+            outcome: "tombstone_skipped",
+          }),
+        );
+        continue;
+      }
       const existingMetadata = previousByUrl.get(incoming.canonicalUrl);
       let candidate = {
         ...incoming,
@@ -157,7 +296,7 @@ export async function syncMedium({ feedUrl = MEDIUM_FEED_URL } = {}) {
           uniqueArticleSlug(incoming.slug, incoming.canonicalUrl, slugOwners),
       };
       const existingArticle = existingMetadata
-        ? await readArticle(existingMetadata.slug)
+        ? await readArticle(articleDir, existingMetadata.slug)
         : null;
       const article = {
         ...candidate,
@@ -214,19 +353,93 @@ export async function syncMedium({ feedUrl = MEDIUM_FEED_URL } = {}) {
       }
     }
 
+    const knownArticles = [...registryByUrl.values()].sort((left, right) =>
+      left.id.localeCompare(right.id),
+    );
+    const checks = reconciliationBatch(knownArticles, batchSize, syncTime);
+    const nextSyncState = {
+      articles: { ...syncState.articles },
+      tombstones: { ...syncState.tombstones },
+    };
+    for (const [index, metadata] of checks.entries()) {
+      if (index > 0 && requestIntervalMs > 0) {
+        await sleep(requestIntervalMs);
+      }
+      const verification = await verifyMediumArticleAvailability(
+        metadata.canonicalUrl,
+        { fetchImpl },
+      );
+      const result = reconcileArticleVerification(
+        metadata.id,
+        nextSyncState.articles[metadata.id],
+        verification,
+        cycleId,
+        syncTime,
+      );
+      log(
+        JSON.stringify({
+          articleId: metadata.id,
+          state: result.state,
+          outcome: verification.outcome,
+        }),
+      );
+
+      if (result.confirmedRemoved) {
+        nextSyncState.tombstones[metadata.id] = {
+          state: "unpublished",
+          removedAt: syncTime.toISOString(),
+        };
+        delete nextSyncState.articles[metadata.id];
+        registryByUrl.delete(metadata.canonicalUrl);
+        unpublishedArticles += 1;
+      } else if (result.record) {
+        nextSyncState.articles[metadata.id] = result.record;
+      } else {
+        delete nextSyncState.articles[metadata.id];
+      }
+    }
+
     const registry = [...registryByUrl.values()].sort((left, right) =>
       right.publishedAt.localeCompare(left.publishedAt),
     );
-    const attemptedAt = new Date().toISOString();
+    const attemptedAt = syncTime.toISOString();
+    const changed =
+      newArticles > 0 || updatedArticles > 0 || unpublishedArticles > 0;
+    const nextStateSource = `${JSON.stringify(nextSyncState, null, 2)}\n`;
+    if (nextStateSource !== previousStateSource) {
+      await atomicWrite(statePath, nextStateSource);
+    }
+
+    for (const name of await readdir(articleDir)) {
+      if (!name.endsWith(".json")) {
+        continue;
+      }
+      const slug = name.slice(0, -5);
+      if (!ARTICLE_SLUG_PATTERN.test(slug)) continue;
+      const article = await readArticle(articleDir, slug);
+      if (article && nextSyncState.tombstones[article.id]) {
+        await rm(path.join(articleDir, name), { force: true });
+      }
+    }
+
     const summary = {
       attemptedAt,
       lastSuccessfulSyncAt:
         failedImports === 0 ? new Date().toISOString() : null,
       newArticles,
       updatedArticles,
+      unpublishedArticles,
+      checkedArticles: checks.length,
+      pendingVerifications: Object.values(nextSyncState.articles).filter(
+        (entry) => entry.state === "pending_verification",
+      ).length,
+      failedVerifications: Object.values(nextSyncState.articles).filter(
+        (entry) => entry.state === "verification_failed",
+      ).length,
       skippedArticles: skipped,
       failedImports,
       totalPublished: registry.length,
+      changed,
     };
 
     const sitemap = sitemapXml(registry);
@@ -239,12 +452,16 @@ export async function syncMedium({ feedUrl = MEDIUM_FEED_URL } = {}) {
       skipped_articles: skipped,
       failed_imports: failedImports,
       total_published: registry.length,
-      changed: newArticles > 0 || updatedArticles > 0,
+      unpublished_articles: unpublishedArticles,
+      checked_articles: checks.length,
+      pending_verifications: summary.pendingVerifications,
+      failed_verifications: summary.failedVerifications,
+      changed,
       attempted_at: summary.attemptedAt,
       last_successful_sync_at: summary.lastSuccessfulSyncAt,
     });
 
-    console.log(JSON.stringify(summary));
+    log(JSON.stringify(summary));
     if (failedImports > 0) {
       throw new Error(`${failedImports} article(s) could not be stored`);
     }

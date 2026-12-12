@@ -14,6 +14,7 @@ test("public registry and build inputs contain published Medium articles only", 
   assert.ok(Array.isArray(registry));
 
   const slugs = new Set();
+  const articleContents = [];
   for (const article of registry) {
     assert.equal(article.published, true);
     assert.match(
@@ -34,11 +35,33 @@ test("public registry and build inputs contain published Medium articles only", 
       "utf8",
     );
     const content = JSON.parse(source);
+    articleContents.push(content);
     assert.equal(content.slug, article.slug);
     assert.doesNotMatch(
       content.html,
       /<(?:script|svg|iframe)\b|\bon[a-z]+\s*=|javascript:|\bdata:/i,
     );
+  }
+
+  for (const content of articleContents) {
+    for (const [, href] of content.html.matchAll(/\bhref="([^"]+)"/g)) {
+      const target = new URL(
+        href,
+        "https://seifeldienahmad-portfolio.vercel.app",
+      );
+      if (
+        target.origin === "https://seifeldienahmad-portfolio.vercel.app" &&
+        target.pathname.startsWith("/experience/pentest/writing/")
+      ) {
+        const targetSlug = decodeURIComponent(
+          target.pathname.split("/").at(-1),
+        );
+        assert.ok(
+          slugs.has(targetSlug),
+          `Article content references an unpublished article: ${targetSlug}`,
+        );
+      }
+    }
   }
 
   const publishedFiles = (await readdir(path.join(contentDir, "published")))

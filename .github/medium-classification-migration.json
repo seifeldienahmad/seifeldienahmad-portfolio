@@ -1,0 +1,104 @@
+{
+  "migratedAt": "2026-12-13T00:00:00.000Z",
+  "articles": [
+    {
+      "id": "d2edda8275f7",
+      "slug": "it-technical-support-program-at-the-national-telecommunication-institute-d2edda8275f7",
+      "title": "IT Technical Support program at the National Telecommunication Institute (NTI)",
+      "status": "tombstoned",
+      "categories": [],
+      "reason": "Owner-confirmed deleted article; excluded and prevented from re-import"
+    },
+    {
+      "id": "5dde1428c912",
+      "slug": "from-double-click-to-execution-understanding-windows-processes-and-threa-5dde1428c912",
+      "title": "From Double-Click to Execution: Understanding Windows Processes and Threads",
+      "status": "classified",
+      "categories": [
+        "it"
+      ],
+      "reason": "Substantive technical article classified as it"
+    },
+    {
+      "id": "7a135858503f",
+      "slug": "echotrace-level-1-write-up-7a135858503f",
+      "title": "EchoTrace — Level 1 Write-up",
+      "status": "classified",
+      "categories": [
+        "pentest"
+      ],
+      "reason": "Substantive technical article classified as pentest"
+    },
+    {
+      "id": "5e896594bbd0",
+      "slug": "just-shipped-a-major-update-for-ghost0-assistant-my-local-ai-powered-pen-5e896594bbd0",
+      "title": "Just shipped a major update for ghost0 Assistant — my local AI-powered penetration testing…",
+      "status": "classified",
+      "categories": [
+        "pentest",
+        "development"
+      ],
+      "reason": "Substantive technical article classified as pentest, development"
+    },
+    {
+      "id": "2f33f2ea0c14",
+      "slug": "packet-level-security-how-to-monitor-and-detect-network-attacks-with-nma-2f33f2ea0c14",
+      "title": "Packet-Level Security: How to Monitor and Detect Network Attacks with Nmap and Wireshark",
+      "status": "classified",
+      "categories": [
+        "pentest"
+      ],
+      "reason": "Substantive technical article classified as pentest"
+    },
+    {
+      "id": "69d27d2b2377",
+      "slug": "wpa2-in-the-lab-what-a-controlled-handshake-capture-teaches-about-real-w-69d27d2b2377",
+      "title": "WPA2 in the Lab: What a Controlled Handshake Capture Teaches About Real-World Security",
+      "status": "classified",
+      "categories": [
+        "pentest"
+      ],
+      "reason": "Substantive technical article classified as pentest"
+    },
+    {
+      "id": "78b21f6f8432",
+      "slug": "lab-report-responsible-testing-of-a-turnkey-cctv-appliance-discovery-val-78b21f6f8432",
+      "title": "Lab Report — Responsible Testing of a TurnKey CCTV Appliance (Discovery → Validation → Mitigation)",
+      "status": "classified",
+      "categories": [
+        "pentest"
+      ],
+      "reason": "Substantive technical article classified as pentest"
+    },
+    {
+      "id": "0cd14b332741",
+      "slug": "website-hacking-project-from-exploitation-to-mitigation-0cd14b332741",
+      "title": "Website Hacking Project: From Exploitation to Mitigation",
+      "status": "classified",
+      "categories": [
+        "pentest"
+      ],
+      "reason": "Substantive technical article classified as pentest"
+    },
+    {
+      "id": "5a4cc2377dc7",
+      "slug": "from-discovery-to-defense-finishing-a-penetration-testing-project-on-met-5a4cc2377dc7",
+      "title": "From Discovery to Defense: Finishing a Penetration Testing Project on Metasploitable2",
+      "status": "classified",
+      "categories": [
+        "pentest"
+      ],
+      "reason": "Substantive technical article classified as pentest"
+    },
+    {
+      "id": "968b10b49ada",
+      "slug": "cracking-my-first-password-hashes-a-red-teaming-learning-experience-968b10b49ada",
+      "title": "Cracking My First Password Hashes — A Red Teaming Learning Experience",
+      "status": "classified",
+      "categories": [
+        "pentest"
+      ],
+      "reason": "Substantive technical article classified as pentest"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  classifyMediumArticle,
   parseMediumFeed,
   reconcileArticleVerification,
   sanitizeArticleHtml,
@@ -248,4 +249,93 @@ test("temporary availability failures reset removal evidence without unpublishin
     },
   });
   assert.equal(timeout.outcome, "temporary_failure");
+});
+
+test("soft 404 HTML is confirmed while login challenges remain ambiguous", async () => {
+  const canonicalUrl =
+    "https://seifeldienahmad.medium.com/safe-article-0123456789ab";
+  const soft404 = await verifyMediumArticleAvailability(canonicalUrl, {
+    fetchImpl: async () =>
+      new Response(
+        "<html><head><title>404 - Page Not Found</title></head><body><h1>Page not found</h1></body></html>",
+        { headers: { "content-type": "text/html" } },
+      ),
+  });
+  assert.equal(soft404.outcome, "not_found");
+
+  const challenge = await verifyMediumArticleAvailability(canonicalUrl, {
+    fetchImpl: async () =>
+      new Response(
+        "<html><body><h1>Sign in to Medium</h1><p>Access restricted</p></body></html>",
+        { headers: { "content-type": "text/html" } },
+      ),
+  });
+  assert.equal(challenge.outcome, "ambiguous");
+});
+
+test("classifier supports positive category combinations and generic exclusions", () => {
+  const it = classifyMediumArticle({
+    title: "Windows Server and Active Directory Administration",
+    excerpt: "Installing and configuring domain services.",
+    html: "<p>We configured Windows Server, Active Directory, DNS, and DHCP on the network infrastructure.</p>",
+  });
+  assert.deepEqual(it.categories, ["it"]);
+
+  const itPentest = classifyMediumArticle({
+    title: "Active Directory Security Assessment",
+    excerpt: "Domain administration and attack validation.",
+    html: "<p>We configured Active Directory, performed reconnaissance, enumeration, exploitation, and vulnerability assessment.</p>",
+  });
+  assert.deepEqual(itPentest.categories.sort(), ["it", "pentest"]);
+
+  const pentestDevelopment = classifyMediumArticle({
+    title: "Python Exploit Automation Tool",
+    excerpt: "A Python tool for penetration testing.",
+    html: "<p>I developed a Python application with source code and automation to run reconnaissance, exploitation, and vulnerability validation.</p>",
+  });
+  assert.ok(pentestDevelopment.categories.includes("pentest"));
+  assert.ok(pentestDevelopment.categories.includes("development"));
+
+  const itDevelopment = classifyMediumArticle({
+    title: "Infrastructure Automation with Python",
+    excerpt: "Automating server administration.",
+    html: "<p>I built a Python script for Windows Server deployment and network infrastructure troubleshooting.</p>",
+  });
+  assert.ok(itDevelopment.categories.includes("it"));
+  assert.ok(itDevelopment.categories.includes("development"));
+
+  const allCategories = classifyMediumArticle({
+    title: "Python Offensive Security and Infrastructure Tool",
+    excerpt: "Domain attack tooling and server automation.",
+    html: "<p>I developed Python source code to automate Windows Server administration, Active Directory reconnaissance, exploitation, and network assessment.</p>",
+  });
+  assert.deepEqual(allCategories.categories.sort(), [
+    "development",
+    "it",
+    "pentest",
+  ]);
+
+  for (const post of [
+    {
+      title: "I completed my cybersecurity course",
+      excerpt: "Excited to announce my certificate.",
+      html: "<p>Thank you to everyone. I earned a cybersecurity training certificate.</p>",
+    },
+    {
+      title: "Taking a break",
+      excerpt: "A personal update.",
+      html: "<p>I am taking a break and will be back soon. Thank you for your support.</p>",
+    },
+  ]) {
+    assert.deepEqual(classifyMediumArticle(post).categories, []);
+  }
+
+  assert.deepEqual(
+    classifyMediumArticle({
+      title: "Technology update",
+      excerpt: "Generic personal news",
+      html: "<p>Here is a generic update with no detailed technical work or implementation.</p>",
+    }).categories,
+    [],
+  );
 });

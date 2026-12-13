@@ -12,11 +12,22 @@ test("public registry and build inputs contain published Medium articles only", 
     await readFile(path.join(contentDir, "registry.json"), "utf8"),
   );
   assert.ok(Array.isArray(registry));
+  assert.ok(
+    !registry.some((article) => article.id === "d2edda8275f7"),
+    "Owner-confirmed deleted article remains in the public registry",
+  );
 
   const slugs = new Set();
   const articleContents = [];
   for (const article of registry) {
     assert.equal(article.published, true);
+    assert.ok(Array.isArray(article.categories));
+    assert.ok(article.categories.length > 0);
+    assert.ok(
+      article.categories.every((category) =>
+        ["it", "pentest", "development"].includes(category),
+      ),
+    );
     assert.match(
       article.slug,
       /^[a-z0-9]+(?:-[a-z0-9]+)*-[a-f0-9]{12}(?:-[a-f0-9]{4,12})?$/,
@@ -68,4 +79,26 @@ test("public registry and build inputs contain published Medium articles only", 
     .filter((name) => name.endsWith(".json"))
     .map((name) => name.slice(0, -5));
   assert.deepEqual(new Set(publishedFiles), slugs);
+
+  const state = JSON.parse(
+    await readFile(path.join(root, ".github/medium-sync-state.json"), "utf8"),
+  );
+  assert.equal(state.tombstones["d2edda8275f7"]?.state, "unpublished");
+  await assert.rejects(
+    readFile(
+      path.join(
+        contentDir,
+        "published",
+        "it-technical-support-program-at-the-national-telecommunication-institute-d2edda8275f7.json",
+      ),
+    ),
+    { code: "ENOENT" },
+  );
+  for (const sitemapPath of [
+    path.join(root, "sitemap.xml"),
+    path.join(root, "public/sitemap.xml"),
+  ]) {
+    const sitemap = await readFile(sitemapPath, "utf8");
+    assert.doesNotMatch(sitemap, /d2edda8275f7/);
+  }
 });

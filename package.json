@@ -11,6 +11,7 @@
     "test": "node --test scripts/*.test.mjs",
     "verify:build": "node scripts/verify-medium-build.mjs",
     "medium:sync": "node scripts/sync-medium.mjs",
+    "medium:migrate-categories": "node scripts/migrate-medium-categories.mjs",
     "lint": "eslint .",
     "format": "prettier --write ."
   },

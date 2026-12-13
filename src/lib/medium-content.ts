@@ -5,6 +5,7 @@ export interface MediumArticleMetadata {
   id: string;
   slug: string;
   canonicalUrl: string;
+  categories: ("it" | "pentest" | "development")[];
   title: string;
   excerpt: string;
   publishedAt: string;
@@ -28,15 +29,57 @@ const articlesBySlug = new Map(
   publishedArticles.map((article) => [article.slug, article]),
 );
 
+const articleModules = import.meta.glob<MediumArticle>(
+  "../../content/medium/published/*.json",
+  { import: "default" },
+);
+
+export async function loadMediumArticleForCategory(
+  slug: string,
+  category: "it" | "pentest" | "development",
+): Promise<MediumArticle | null> {
+  if (!articleSlugPattern.test(slug)) {
+    return null;
+  }
+  const metadata = getPublishedArticle(slug, category);
+  if (!metadata) {
+    return null;
+  }
+  const modulePath = `../../content/medium/published/${metadata.slug}.json`;
+  const loadArticle = articleModules[modulePath];
+  if (!loadArticle) {
+    return null;
+  }
+  const article = await loadArticle();
+  if (
+    article.slug !== metadata.slug ||
+    article.id !== metadata.id ||
+    article.canonicalUrl !== metadata.canonicalUrl ||
+    !article.categories.includes(category)
+  ) {
+    return null;
+  }
+  return article;
+}
+
 export function getPublishedArticle(
   slug: string,
+  category?: "it" | "pentest" | "development",
 ): MediumArticleMetadata | null {
   if (!articleSlugPattern.test(slug)) {
     return null;
   }
-  return articlesBySlug.get(slug) ?? null;
+  const article = articlesBySlug.get(slug) ?? null;
+  if (!article) return null;
+  if (category && !article.categories.includes(category)) return null;
+  return article;
 }
 
-export function getPublishedArticles(): MediumArticleMetadata[] {
-  return publishedArticles;
+export function getPublishedArticles(
+  category?: "it" | "pentest" | "development",
+): MediumArticleMetadata[] {
+  if (!category) return publishedArticles;
+  return publishedArticles.filter((article) =>
+    article.categories.includes(category),
+  );
 }

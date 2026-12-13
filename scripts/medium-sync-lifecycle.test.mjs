@@ -12,8 +12,10 @@ const oldArticle = {
   id: "0123456789ab",
   slug: "old-article-0123456789ab",
   canonicalUrl: "https://seifeldienahmad.medium.com/old-article-0123456789ab",
-  title: "Old article",
-  excerpt: "An older imported article",
+  categories: ["pentest"],
+  title: "Penetration Testing Lab",
+  excerpt:
+    "A practical penetration testing lab with enumeration and exploitation.",
   publishedAt: "2025-01-01T00:00:00.000Z",
   readingTimeMinutes: 1,
   tags: [],
@@ -25,8 +27,9 @@ function feedItem({
   id,
   content = "<p>Public article content</p>",
   publishedAt = "2026-10-12T10:00:00Z",
+  link,
 } = {}) {
-  return `<item><title><![CDATA[${title}]]></title><link>https://seifeldienahmad.medium.com/${title.toLowerCase().replaceAll(" ", "-")}-${id}</link><pubDate>${publishedAt}</pubDate><content:encoded><![CDATA[${content}]]></content:encoded></item>`;
+  return `<item><title><![CDATA[${title}]]></title><link>${link ?? `https://seifeldienahmad.medium.com/${title.toLowerCase().replaceAll(" ", "-")}-${id}`}</link><pubDate>${publishedAt}</pubDate><content:encoded><![CDATA[${content}]]></content:encoded></item>`;
 }
 
 function feed(...items) {
@@ -102,7 +105,14 @@ test("RSS omission and older articles remain published while new discovery works
   t.after(() => rm(root, { recursive: true, force: true }));
 
   const summary = await runSync(root, {
-    rss: feed(feedItem({ title: "New article", id: "abcdef012345" })),
+    rss: feed(
+      feedItem({
+        title: "Python Penetration Testing Tool",
+        id: "abcdef012345",
+        content:
+          "<p>I developed Python source code for penetration testing, reconnaissance, exploitation, and automation.</p>",
+      }),
+    ),
   });
   const registry = JSON.parse(
     await readFile(path.join(root, "content/medium/registry.json"), "utf8"),
@@ -137,7 +147,15 @@ test("invalid RSS cannot remove known articles or change the registry", async (t
 test("two removal cycles unpublish, remove public references, and tombstone re-imports", async (t) => {
   const { root, articleDir } = await createFixture();
   t.after(() => rm(root, { recursive: true, force: true }));
-  const staleRss = feed(feedItem({ title: "Old article", id: oldArticle.id }));
+  const staleRss = feed(
+    feedItem({
+      title: "Penetration Testing Lab",
+      id: oldArticle.id,
+      content:
+        "<p>This penetration testing lab covers reconnaissance, enumeration, exploitation, and mitigation.</p>",
+      link: oldArticle.canonicalUrl,
+    }),
+  );
   const removed = (url) => (url === oldArticle.canonicalUrl ? 404 : 200);
 
   const first = await runSync(root, {
@@ -204,9 +222,10 @@ test("valid article updates and duplicate RSS entries are idempotent", async (t)
   const { root } = await createFixture();
   t.after(() => rm(root, { recursive: true, force: true }));
   const updated = feedItem({
-    title: "Old article",
+    title: "Penetration Testing Lab",
     id: oldArticle.id,
     content: "<p>Updated public content</p>",
+    link: oldArticle.canonicalUrl,
   });
   const summary = await runSync(root, {
     rss: feed(updated, updated),

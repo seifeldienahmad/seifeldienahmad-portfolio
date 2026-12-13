@@ -6,6 +6,7 @@ import sanitizeHtml from "sanitize-html";
 export const MEDIUM_FEED_URL = "https://medium.com/feed/@seifeldienahmad";
 export const ARTICLE_SLUG_PATTERN =
   /^[a-z0-9]+(?:-[a-z0-9]+)*-[a-f0-9]{12}(?:-[a-f0-9]{4,12})?$/;
+export const PORTFOLIO_CATEGORIES = ["it", "pentest", "development"];
 
 const parser = new XMLParser({
   ignoreAttributes: true,
@@ -301,6 +302,20 @@ export async function verifyMediumArticleAvailability(
   } catch {
     return { outcome: "temporary_failure" };
   }
+  const soft404Marker =
+    /\b(?:page (?:was )?not found|story (?:was )?(?:not found|removed|unavailable)|article (?:was )?(?:removed|unavailable)|content (?:is )?(?:removed|unavailable)|this (?:page|story|article) (?:doesn.?t exist|is unavailable|has been deleted|was removed))\b/i.test(
+      html,
+    ) ||
+    /<title[^>]*>\s*(?:404|not found|page unavailable|story unavailable|medium)\s*(?:\||<\/title)/i.test(
+      html,
+    );
+  const loginChallenge =
+    /\b(?:sign in|log in|log in to medium|verify you.?re human|access restricted)\b/i.test(
+      html,
+    );
+  if (soft404Marker && !loginChallenge) {
+    return { outcome: "not_found" };
+  }
   if (
     !html ||
     !canonicalLinkMatches(html, articleUrl.toString()) ||
@@ -361,6 +376,209 @@ export function reconcileArticleVerification(
       lastCheckedAt: now.toISOString(),
     },
     confirmedRemoved: false,
+  };
+}
+
+function stripHtmlText(html) {
+  return html
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&#39;|&quot;/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function classifyEvidence(text, patterns) {
+  const evidence = [];
+  let matches = 0;
+  for (const pattern of patterns) {
+    if (pattern.regex.test(text)) {
+      matches += pattern.weight;
+      evidence.push(pattern.label);
+    }
+  }
+  return { matches, evidence: [...new Set(evidence)].slice(0, 8) };
+}
+
+export function classifyMediumArticle({
+  title = "",
+  excerpt = "",
+  html = "",
+  tags = [],
+  confidenceThreshold = 0.6,
+}) {
+  const safeThreshold =
+    Number.isFinite(confidenceThreshold) &&
+    confidenceThreshold >= 0 &&
+    confidenceThreshold <= 1
+      ? confidenceThreshold
+      : 0.6;
+  const plainText = stripHtmlText(html);
+  const combined = `${title} ${excerpt} ${plainText}`.toLowerCase();
+
+  const genericPatterns = [
+    /\b(?:completed?|earned?|achieved?|received?|passed|graduated|certified)\b.{0,80}\b(?:course|certif(?:icate|ication)|training|program|exam)\b/i,
+    /\b(?:course|certif(?:icate|ication)|training|program)\b.{0,80}\b(?:completed?|earned?|achieved?|received?|passed|graduated)\b/i,
+    /\b(?:thank you|thanks|excited to announce|proud to announce|personal update|taking a break|back again|milestone|new achievement)\b/i,
+  ];
+  const genericIntent = genericPatterns.some((pattern) =>
+    pattern.test(combined),
+  );
+
+  const strongTechnicalPatterns = [
+    /\b(?:implemented|built|developed|configured|installed|debugged|tested|automated|exploited|validated|mitigated|analyzed|enumerated|privilege escalation)\b/i,
+    /\b(?:python|bash|javascript|typescript|java|api|nmap|wireshark|sql injection|metasploitable|active directory|windows server|linux|network|server|code|script)\b/i,
+  ];
+  const strongTechnicalCount = strongTechnicalPatterns.filter((pattern) =>
+    pattern.test(combined),
+  ).length;
+
+  const itEvidence = [
+    {
+      regex:
+        /\b(?:windows server|active directory|system administration|windows administration|linux administration)\b/i,
+      weight: 1,
+      label: "system administration",
+    },
+    {
+      regex:
+        /\b(?:it support|helpdesk|endpoint management|workstation|hardware troubleshooting|printer|client-site)\b/i,
+      weight: 1,
+      label: "IT support or endpoint administration",
+    },
+    {
+      regex:
+        /\b(?:network(?:ing)?|network infrastructure|server rack|tcp.?ip|dns|dhcp|voip|router|switch|firewall)\b/i,
+      weight: 1,
+      label: "network or infrastructure work",
+    },
+    {
+      regex:
+        /\b(?:configured|installed|deployed|troubleshoot(?:ed|ing)?|administration)\b/i,
+      weight: 0.75,
+      label: "technical configuration or troubleshooting",
+    },
+  ];
+  const pentestEvidence = [
+    {
+      regex:
+        /\b(?:penetration testing|pentest|offensive security|red team(?:ing)?|bug bounty)\b/i,
+      weight: 1.25,
+      label: "penetration testing or offensive security",
+    },
+    {
+      regex:
+        /\b(?:reconnaissance|enumeration|vulnerability assessment|exploitation|privilege escalation|validation|mitigation)\b/i,
+      weight: 1,
+      label: "offensive security methodology",
+    },
+    {
+      regex:
+        /\b(?:sql injection|wpa2|ctf|capture the flag|metasploitable|nmap|wireshark|burp suite|active directory attack)\b/i,
+      weight: 1,
+      label: "security testing tools or lab evidence",
+    },
+    {
+      regex:
+        /\b(?:lab report|write-up|walkthrough|exploit|payload|handshake capture)\b/i,
+      weight: 0.75,
+      label: "technical security write-up",
+    },
+  ];
+  const developmentEvidence = [
+    {
+      regex:
+        /\b(?:implemented|developed|built|software architecture|application|backend|frontend|api implementation)\b/i,
+      weight: 1,
+      label: "application implementation",
+    },
+    {
+      regex:
+        /\b(?:python|javascript|typescript|java|bash|c\+\+|golang|react|node\.js)\b/i,
+      weight: 0.35,
+      label: "programming language or framework",
+    },
+    {
+      regex:
+        /\b(?:script|source code|code block|debugging|software testing|unit test|automation tool|developer tool)\b/i,
+      weight: 1,
+      label: "code or software tooling",
+    },
+    {
+      regex: /\b(?:github|repository|local llm|api|rag|tool orchestration)\b/i,
+      weight: 0.5,
+      label: "developer project infrastructure",
+    },
+  ];
+
+  const it = classifyEvidence(combined, itEvidence);
+  const pentest = classifyEvidence(combined, pentestEvidence);
+  const development = classifyEvidence(combined, developmentEvidence);
+  const scoreCategory = (result, max) => Math.min(1, result.matches / max);
+  const confidence = {
+    it: scoreCategory(it, 2.5),
+    pentest: scoreCategory(pentest, 1.5),
+    development: scoreCategory(development, 2),
+  };
+
+  const substantiveEvidenceCount =
+    plainText.length > 300
+      ? Math.min(
+          5,
+          it.evidence.length +
+            pentest.evidence.length +
+            development.evidence.length,
+        )
+      : 0;
+  const genericAnnouncement =
+    genericIntent &&
+    strongTechnicalCount < 2 &&
+    substantiveEvidenceCount < 3 &&
+    !/lab|walkthrough|write-up|implementation|project|tool|automation|exploitation|privilege escalation/i.test(
+      combined,
+    );
+
+  if (genericAnnouncement) {
+    return {
+      categories: [],
+      classification: {
+        status: "excluded",
+        reason:
+          "Generic personal, certification, or course announcement without substantive technical content",
+      },
+    };
+  }
+
+  const categories = PORTFOLIO_CATEGORIES.filter(
+    (category) => confidence[category] >= safeThreshold,
+  );
+  if (categories.length === 0) {
+    return {
+      categories: [],
+      classification: {
+        status: "excluded",
+        reason:
+          "No category met the required substantive technical evidence threshold",
+      },
+    };
+  }
+  return {
+    categories,
+    classification: {
+      status: "classified",
+      confidence,
+      evidence: {
+        it: it.evidence,
+        pentest: pentest.evidence,
+        development: development.evidence,
+      },
+      reason: `Substantive technical article classified as ${categories.join(", ")}`,
+    },
   };
 }
 

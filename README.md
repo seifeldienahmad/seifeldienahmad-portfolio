@@ -75,6 +75,11 @@ configurable in `.github/workflows/medium-sync.yml`.
 - Article pages use the original Medium URL as their canonical URL.
 - RSS entries are imported unless their Medium ID has a confirmed deletion
   tombstone; RSS absence never removes an existing article.
+- New and updated articles are classified deterministically into one or more
+  of `it`, `pentest`, and `development`. Generic announcements are excluded,
+  and Medium tags are secondary evidence rather than category decisions.
+- Category pages share the reusable WritingSection and one article renderer.
+  Valid category routes are generated under `/experience/{it,pentest,development}/writing/$slug`.
 
 The current feed provides full content for the articles it lists. If Medium
 omits or truncates older articles, an official Medium account export may be

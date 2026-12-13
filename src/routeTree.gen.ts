@@ -14,6 +14,8 @@ import { Route as ExperienceIndexRouteImport } from './routes/experience/index'
 import { Route as ExperienceDevelopmentRouteImport } from './routes/experience/development'
 import { Route as ExperienceItRouteImport } from './routes/experience/it'
 import { Route as ExperiencePentestRouteImport } from './routes/experience/pentest'
+import { Route as ExperienceDevelopmentWritingSlugRouteImport } from './routes/experience/development/writing/$slug'
+import { Route as ExperienceItWritingSlugRouteImport } from './routes/experience/it/writing/$slug'
 import { Route as ExperiencePentestWritingSlugRouteImport } from './routes/experience/pentest/writing/$slug'
 
 const IndexRoute = IndexRouteImport.update({
@@ -41,6 +43,17 @@ const ExperiencePentestRoute = ExperiencePentestRouteImport.update({
   path: '/experience/pentest',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExperienceDevelopmentWritingSlugRoute =
+  ExperienceDevelopmentWritingSlugRouteImport.update({
+    id: '/writing/$slug',
+    path: '/writing/$slug',
+    getParentRoute: () => ExperienceDevelopmentRoute,
+  } as any)
+const ExperienceItWritingSlugRoute = ExperienceItWritingSlugRouteImport.update({
+  id: '/writing/$slug',
+  path: '/writing/$slug',
+  getParentRoute: () => ExperienceItRoute,
+} as any)
 const ExperiencePentestWritingSlugRoute =
   ExperiencePentestWritingSlugRouteImport.update({
     id: '/writing/$slug',
@@ -50,27 +63,33 @@ const ExperiencePentestWritingSlugRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/experience/development': typeof ExperienceDevelopmentRoute
-  '/experience/it': typeof ExperienceItRoute
+  '/experience/development': typeof ExperienceDevelopmentRouteWithChildren
+  '/experience/it': typeof ExperienceItRouteWithChildren
   '/experience/pentest': typeof ExperiencePentestRouteWithChildren
   '/experience/': typeof ExperienceIndexRoute
+  '/experience/development/writing/$slug': typeof ExperienceDevelopmentWritingSlugRoute
+  '/experience/it/writing/$slug': typeof ExperienceItWritingSlugRoute
   '/experience/pentest/writing/$slug': typeof ExperiencePentestWritingSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/experience/development': typeof ExperienceDevelopmentRoute
-  '/experience/it': typeof ExperienceItRoute
+  '/experience/development': typeof ExperienceDevelopmentRouteWithChildren
+  '/experience/it': typeof ExperienceItRouteWithChildren
   '/experience/pentest': typeof ExperiencePentestRouteWithChildren
   '/experience': typeof ExperienceIndexRoute
+  '/experience/development/writing/$slug': typeof ExperienceDevelopmentWritingSlugRoute
+  '/experience/it/writing/$slug': typeof ExperienceItWritingSlugRoute
   '/experience/pentest/writing/$slug': typeof ExperiencePentestWritingSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/experience/development': typeof ExperienceDevelopmentRoute
-  '/experience/it': typeof ExperienceItRoute
+  '/experience/development': typeof ExperienceDevelopmentRouteWithChildren
+  '/experience/it': typeof ExperienceItRouteWithChildren
   '/experience/pentest': typeof ExperiencePentestRouteWithChildren
   '/experience/': typeof ExperienceIndexRoute
+  '/experience/development/writing/$slug': typeof ExperienceDevelopmentWritingSlugRoute
+  '/experience/it/writing/$slug': typeof ExperienceItWritingSlugRoute
   '/experience/pentest/writing/$slug': typeof ExperiencePentestWritingSlugRoute
 }
 export interface FileRouteTypes {
@@ -81,6 +100,8 @@ export interface FileRouteTypes {
     | '/experience/it'
     | '/experience/pentest'
     | '/experience/'
+    | '/experience/development/writing/$slug'
+    | '/experience/it/writing/$slug'
     | '/experience/pentest/writing/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -89,6 +110,8 @@ export interface FileRouteTypes {
     | '/experience/it'
     | '/experience/pentest'
     | '/experience'
+    | '/experience/development/writing/$slug'
+    | '/experience/it/writing/$slug'
     | '/experience/pentest/writing/$slug'
   id:
     | '__root__'
@@ -97,13 +120,15 @@ export interface FileRouteTypes {
     | '/experience/it'
     | '/experience/pentest'
     | '/experience/'
+    | '/experience/development/writing/$slug'
+    | '/experience/it/writing/$slug'
     | '/experience/pentest/writing/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  ExperienceDevelopmentRoute: typeof ExperienceDevelopmentRoute
-  ExperienceItRoute: typeof ExperienceItRoute
+  ExperienceDevelopmentRoute: typeof ExperienceDevelopmentRouteWithChildren
+  ExperienceItRoute: typeof ExperienceItRouteWithChildren
   ExperiencePentestRoute: typeof ExperiencePentestRouteWithChildren
   ExperienceIndexRoute: typeof ExperienceIndexRoute
 }
@@ -145,6 +170,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExperiencePentestRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/experience/development/writing/$slug': {
+      id: '/experience/development/writing/$slug'
+      path: '/writing/$slug'
+      fullPath: '/experience/development/writing/$slug'
+      preLoaderRoute: typeof ExperienceDevelopmentWritingSlugRouteImport
+      parentRoute: typeof ExperienceDevelopmentRoute
+    }
+    '/experience/it/writing/$slug': {
+      id: '/experience/it/writing/$slug'
+      path: '/writing/$slug'
+      fullPath: '/experience/it/writing/$slug'
+      preLoaderRoute: typeof ExperienceItWritingSlugRouteImport
+      parentRoute: typeof ExperienceItRoute
+    }
     '/experience/pentest/writing/$slug': {
       id: '/experience/pentest/writing/$slug'
       path: '/writing/$slug'
@@ -154,6 +193,31 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface ExperienceDevelopmentRouteChildren {
+  ExperienceDevelopmentWritingSlugRoute: typeof ExperienceDevelopmentWritingSlugRoute
+}
+
+const ExperienceDevelopmentRouteChildren: ExperienceDevelopmentRouteChildren = {
+  ExperienceDevelopmentWritingSlugRoute: ExperienceDevelopmentWritingSlugRoute,
+}
+
+const ExperienceDevelopmentRouteWithChildren =
+  ExperienceDevelopmentRoute._addFileChildren(
+    ExperienceDevelopmentRouteChildren,
+  )
+
+interface ExperienceItRouteChildren {
+  ExperienceItWritingSlugRoute: typeof ExperienceItWritingSlugRoute
+}
+
+const ExperienceItRouteChildren: ExperienceItRouteChildren = {
+  ExperienceItWritingSlugRoute: ExperienceItWritingSlugRoute,
+}
+
+const ExperienceItRouteWithChildren = ExperienceItRoute._addFileChildren(
+  ExperienceItRouteChildren,
+)
 
 interface ExperiencePentestRouteChildren {
   ExperiencePentestWritingSlugRoute: typeof ExperiencePentestWritingSlugRoute
@@ -168,8 +232,8 @@ const ExperiencePentestRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  ExperienceDevelopmentRoute: ExperienceDevelopmentRoute,
-  ExperienceItRoute: ExperienceItRoute,
+  ExperienceDevelopmentRoute: ExperienceDevelopmentRouteWithChildren,
+  ExperienceItRoute: ExperienceItRouteWithChildren,
   ExperiencePentestRoute: ExperiencePentestRouteWithChildren,
   ExperienceIndexRoute: ExperienceIndexRoute,
 }

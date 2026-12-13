@@ -13,6 +13,8 @@ import { fileURLToPath } from "node:url";
 import {
   ARTICLE_SLUG_PATTERN,
   MEDIUM_FEED_URL,
+  PORTFOLIO_CATEGORIES,
+  classifyMediumArticle,
   parseMediumFeed,
   reconcileArticleVerification,
   sanitizeArticleHtml,
@@ -69,6 +71,12 @@ async function readRegistryAt(registryPath) {
         !item ||
         typeof item.canonicalUrl !== "string" ||
         item.published === false ||
+        !Array.isArray(item.categories) ||
+        item.categories.length === 0 ||
+        item.categories.some(
+          (category) => !PORTFOLIO_CATEGORIES.includes(category),
+        ) ||
+        new Set(item.categories).size !== item.categories.length ||
         !ARTICLE_SLUG_PATTERN.test(item.slug) ||
         slugs.has(item.slug)
       ) {
@@ -117,7 +125,11 @@ export function sitemapXml(articles) {
     "/experience/pentest",
     "/experience/it",
     "/experience/development",
-    ...articles.map((article) => `/experience/pentest/writing/${article.slug}`),
+    ...articles.flatMap((article) =>
+      article.categories.map(
+        (category) => `/experience/${category}/writing/${article.slug}`,
+      ),
+    ),
   ];
   const uniqueRoutes = [...new Set(routes)];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${uniqueRoutes
@@ -288,9 +300,33 @@ export async function syncMedium({
         );
         continue;
       }
+      const classified = classifyMediumArticle({
+        title: incoming.title,
+        excerpt: incoming.excerpt,
+        html: incoming.html,
+        tags: incoming.tags,
+      });
+      if (classified.categories.length === 0) {
+        const existingMetadata = previousByUrl.get(incoming.canonicalUrl);
+        if (existingMetadata) {
+          registryByUrl.delete(incoming.canonicalUrl);
+          await rm(path.join(articleDir, `${existingMetadata.slug}.json`), {
+            force: true,
+          });
+        }
+        log(
+          JSON.stringify({
+            articleId: incoming.id,
+            state: "excluded",
+            reason: classified.classification.reason,
+          }),
+        );
+        continue;
+      }
       const existingMetadata = previousByUrl.get(incoming.canonicalUrl);
       let candidate = {
         ...incoming,
+        categories: classified.categories,
         slug:
           existingMetadata?.slug ??
           uniqueArticleSlug(incoming.slug, incoming.canonicalUrl, slugOwners),
@@ -323,6 +359,7 @@ export async function syncMedium({
         id: article.id,
         slug: article.slug,
         canonicalUrl: article.canonicalUrl,
+        categories: article.categories,
         title: article.title,
         excerpt: article.excerpt,
         publishedAt: article.publishedAt,

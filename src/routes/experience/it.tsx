@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Download } from "lucide-react";
 import { CredentialPreview } from "../../components/CredentialPreview";
 import { ExperienceIdentity } from "../../components/ExperienceIdentity";
+import { WritingSection } from "../../components/WritingSection";
 
 export const Route = createFileRoute("/experience/it")({
   component: ITPage,
@@ -295,6 +296,8 @@ function ITPage() {
             ))}
           </div>
         </section>
+
+        <WritingSection category="it" />
 
         <section
           aria-labelledby="it-credentials-title"

@@ -20,10 +20,12 @@ export default defineConfig({
       autoStaticPathsDiscovery: true,
       failOnError: true,
     },
-    pages: publicArticles.map((article) => ({
-      path: `/experience/pentest/writing/${article.slug}`,
-      prerender: { enabled: true },
-    })),
+    pages: publicArticles.flatMap((article) =>
+      article.categories.map((category) => ({
+        path: `/experience/${category}/writing/${article.slug}`,
+        prerender: { enabled: true },
+      })),
+    ),
     sitemap: { enabled: false },
   },
 });

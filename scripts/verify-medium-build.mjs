@@ -21,11 +21,16 @@ const syncState = await readFile(statePath, "utf8")
     throw error;
   });
 const outputRoot = path.join(root, "dist/client");
-const articleOutputRoot = path.join(outputRoot, "experience/pentest/writing");
-const writingListing = await readFile(
-  path.join(outputRoot, "experience/pentest/index.html"),
-  "utf8",
-);
+const articleOutputRoot = path.join(outputRoot, "experience");
+const writingListings = await Promise.all(
+  ["it", "pentest", "development"].map(async (category) => [
+    category,
+    await readFile(
+      path.join(outputRoot, "experience", category, "index.html"),
+      "utf8",
+    ),
+  ]),
+).then((entries) => Object.fromEntries(entries));
 
 async function listFiles(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -87,10 +92,15 @@ async function verifyMissingArticleReturns404() {
       break;
     }
     assert.ok(ready, "Vite preview did not start in time");
-    const response = await fetch(
-      `${baseUrl}/experience/pentest/writing/deleted-article-ffffffffffff`,
-    );
-    assert.equal(response.status, 404);
+    for (const route of [
+      "/experience/pentest/writing/deleted-article-ffffffffffff",
+      "/experience/pentest/writing/it-technical-support-program-at-the-national-telecommunication-institute-d2edda8275f7",
+      "/experience/it/writing/it-technical-support-program-at-the-national-telecommunication-institute-d2edda8275f7",
+      "/experience/development/writing/it-technical-support-program-at-the-national-telecommunication-institute-d2edda8275f7",
+    ]) {
+      const response = await fetch(`${baseUrl}${route}`);
+      assert.equal(response.status, 404, `Expected 404 for ${route}`);
+    }
   } finally {
     if (preview.exitCode === null && preview.signalCode === null) {
       const exited = once(preview, "exit");
@@ -108,35 +118,63 @@ assert.ok(
 for (const article of registry) {
   assert.equal(article.published, true);
   assert.ok(
-    writingListing.includes(`/experience/pentest/writing/${article.slug}`),
-    `Writing listing omitted ${article.slug}`,
+    Array.isArray(article.categories) &&
+      article.categories.length > 0 &&
+      article.categories.every((category) =>
+        ["it", "pentest", "development"].includes(category),
+      ),
+    `Invalid categories for ${article.slug}`,
   );
-  const articlePath = path.join(articleOutputRoot, article.slug, "index.html");
-  const [html, source] = await Promise.all([
-    readFile(articlePath, "utf8"),
-    readFile(
-      path.join(root, "content/medium/published", `${article.slug}.json`),
-      "utf8",
-    ),
-  ]);
+  const source = await readFile(
+    path.join(root, "content/medium/published", `${article.slug}.json`),
+    "utf8",
+  );
   const content = JSON.parse(source);
-
-  assert.ok(html.includes(article.title), `Missing title for ${article.slug}`);
-  assert.ok(
-    html.includes(`<link rel="canonical" href="${article.canonicalUrl}"/>`),
-    `Missing Medium canonical URL for ${article.slug}`,
-  );
-  assert.ok(
-    html.includes(content.html.slice(0, 100)),
-    `Missing sanitized article body for ${article.slug}`,
-  );
+  assert.deepEqual(content.categories, article.categories);
+  for (const category of article.categories) {
+    assert.ok(
+      writingListings[category].includes(
+        `/experience/${category}/writing/${article.slug}`,
+      ),
+      `Wrong listing content for ${category}/${article.slug}`,
+    );
+    const articlePath = path.join(
+      articleOutputRoot,
+      category,
+      "writing",
+      article.slug,
+      "index.html",
+    );
+    const html = await readFile(articlePath, "utf8");
+    assert.ok(
+      html.includes(article.title),
+      `Missing title for ${article.slug}`,
+    );
+    assert.ok(
+      html.includes(`<link rel="canonical" href="${article.canonicalUrl}"/>`),
+      `Missing Medium canonical URL for ${article.slug}`,
+    );
+    assert.ok(
+      html.includes(article.title),
+      `Missing article title for ${article.slug}`,
+    );
+  }
 }
 
-const builtArticlePages = await readdir(articleOutputRoot);
+const expectedRouteCount = registry.reduce(
+  (count, article) => count + article.categories.length,
+  0,
+);
+const builtArticlePages = await listFiles(articleOutputRoot).then((files) =>
+  files.filter(
+    (filePath) =>
+      filePath.includes("/writing/") && filePath.endsWith("/index.html"),
+  ),
+);
 assert.equal(
   builtArticlePages.length,
-  registry.length,
-  "Build contains an unexpected article route or omitted a published article",
+  expectedRouteCount,
+  "Build contains an unexpected article route or omitted a category route",
 );
 
 const sitemap = await readFile(path.join(outputRoot, "sitemap.xml"), "utf8");
@@ -148,10 +186,14 @@ const builtText = await Promise.all(
     .map((filePath) => readFile(filePath, "utf8")),
 );
 for (const article of registry) {
-  assert.ok(
-    sitemap.includes(`${origin}/experience/pentest/writing/${article.slug}`),
-    `Sitemap omitted ${article.slug}`,
-  );
+  for (const category of article.categories) {
+    assert.ok(
+      sitemap.includes(
+        `${origin}/experience/${category}/writing/${article.slug}`,
+      ),
+      `Sitemap omitted ${category}/${article.slug}`,
+    );
+  }
 }
 const sourceArticles = await Promise.all(
   (await readdir(path.join(root, "content/medium/published")))

@@ -15,7 +15,10 @@
       "learning-in-public",
       "windows"
     ],
-    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*aQOyB5pA6jkFGjJZ6MTHzQ.png"
+    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*aQOyB5pA6jkFGjJZ6MTHzQ.png",
+    "categories": [
+      "it"
+    ]
   },
   {
     "published": true,
@@ -32,7 +35,10 @@
       "0xdaphantom",
       "0xsechead"
     ],
-    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*-iUpW_idh1kDnaQ8wjkUbg.png"
+    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*-iUpW_idh1kDnaQ8wjkUbg.png",
+    "categories": [
+      "pentest"
+    ]
   },
   {
     "published": true,
@@ -50,25 +56,11 @@
       "0xdaphantom",
       "penetration-testing"
     ],
-    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*laACwL09p7niBQF-FqLsjA.png"
-  },
-  {
-    "published": true,
-    "id": "d2edda8275f7",
-    "slug": "it-technical-support-program-at-the-national-telecommunication-institute-d2edda8275f7",
-    "canonicalUrl": "https://seifeldienahmad.medium.com/it-technical-support-program-at-the-national-telecommunication-institute-nti-d2edda8275f7",
-    "title": "IT Technical Support program at the National Telecommunication Institute (NTI)",
-    "excerpt": "I’ve just completed an intensive 120-hour Professional Skills & IT Technical Support program at the National Telecommunication Institute (NTI) 🎓 This journey strengthened both my technical foundation and professional skills , with a strong",
-    "publishedAt": "2026-02-09T17:13:40.000Z",
-    "readingTimeMinutes": 1,
-    "tags": [
-      "networking",
-      "it-support",
-      "windows-server",
-      "red-teaming",
-      "cybersecurity"
-    ],
-    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*ZCUl7SNiHvWAH6SGyQ7GVA.png"
+    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*laACwL09p7niBQF-FqLsjA.png",
+    "categories": [
+      "pentest",
+      "development"
+    ]
   },
   {
     "published": true,
@@ -86,7 +78,10 @@
       "practical-growth",
       "internships"
     ],
-    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*KLF7EbkeDMsS0n6Tr1gncg.png"
+    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*KLF7EbkeDMsS0n6Tr1gncg.png",
+    "categories": [
+      "pentest"
+    ]
   },
   {
     "published": true,
@@ -104,7 +99,10 @@
       "wpa2",
       "infosec"
     ],
-    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*W6zJV5AnIhtN9mdbnkpQUg.png"
+    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*W6zJV5AnIhtN9mdbnkpQUg.png",
+    "categories": [
+      "pentest"
+    ]
   },
   {
     "published": true,
@@ -121,7 +119,10 @@
       "responsible-disclosure",
       "iot-security"
     ],
-    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*ednuYNfYo8i1fLv3KTdblA.png"
+    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*ednuYNfYo8i1fLv3KTdblA.png",
+    "categories": [
+      "pentest"
+    ]
   },
   {
     "published": true,
@@ -139,7 +140,10 @@
       "sql-injection",
       "web-penetration-testing"
     ],
-    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*4chklctugZfBuz97BwqtJg.png"
+    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*4chklctugZfBuz97BwqtJg.png",
+    "categories": [
+      "pentest"
+    ]
   },
   {
     "published": true,
@@ -157,7 +161,10 @@
       "cybersecurity",
       "cybersecurity-project"
     ],
-    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*Gz_qCtaTtXbFmV-RjDuIsg.png"
+    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*Gz_qCtaTtXbFmV-RjDuIsg.png",
+    "categories": [
+      "pentest"
+    ]
   },
   {
     "published": true,
@@ -175,6 +182,9 @@
       "cybersecurity",
       "offsec"
     ],
-    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*wSuX8sTt648YOLg-07v2Ew.png"
+    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*wSuX8sTt648YOLg-07v2Ew.png",
+    "categories": [
+      "pentest"
+    ]
   }
 ]

@@ -5,12 +5,18 @@ import { createServer } from "node:http";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  readProjectImageReferences,
+  validateProjectImageSource,
+} from "./project-image-assets.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const origin = "https://seifeldienahmad-portfolio.vercel.app";
 const registry = JSON.parse(
   await readFile(path.join(root, "content/medium/registry.json"), "utf8"),
 );
+const projectImages = await readProjectImageReferences(root);
+await validateProjectImageSource(root, projectImages);
 const statePath = path.join(root, ".github/medium-sync-state.json");
 const syncState = await readFile(statePath, "utf8")
   .then((source) => JSON.parse(source))
@@ -21,6 +27,7 @@ const syncState = await readFile(statePath, "utf8")
     throw error;
   });
 const outputRoot = path.join(root, "dist/client");
+const homePage = await readFile(path.join(outputRoot, "index.html"), "utf8");
 const articleOutputRoot = path.join(outputRoot, "experience");
 const writingListings = await Promise.all(
   ["it", "pentest", "development"].map(async (category) => [
@@ -101,6 +108,31 @@ async function verifyMissingArticleReturns404() {
       const response = await fetch(`${baseUrl}${route}`);
       assert.equal(response.status, 404, `Expected 404 for ${route}`);
     }
+    for (const { title, image } of projectImages) {
+      const sourcePath = path.join(root, "public", image.slice(1));
+      const outputPath = path.join(outputRoot, image.slice(1));
+      const sourceBytes = await readFile(sourcePath);
+      const outputBytes = await readFile(outputPath);
+      assert.deepEqual(
+        outputBytes,
+        sourceBytes,
+        `Production output omitted or changed image for ${title}`,
+      );
+
+      const response = await fetch(`${baseUrl}${encodeURI(image)}`);
+      assert.equal(response.status, 200, `Image request failed: ${image}`);
+      assert.match(
+        response.headers.get("content-type") ?? "",
+        image.endsWith(".png") ? /^image\/png\b/i : /^image\/jpeg\b/i,
+        `Image response returned a non-image content type: ${image}`,
+      );
+      const servedBytes = Buffer.from(await response.arrayBuffer());
+      assert.deepEqual(
+        servedBytes,
+        sourceBytes,
+        `Image response body did not match the project asset: ${title}`,
+      );
+    }
   } finally {
     if (preview.exitCode === null && preview.signalCode === null) {
       const exited = once(preview, "exit");
@@ -114,6 +146,18 @@ assert.ok(
   registry.length > 0,
   "Expected published Medium articles in the registry",
 );
+
+for (const { title, image } of projectImages) {
+  const imageTag = [...homePage.matchAll(/<img\b[^>]*>/g)].find(
+    ([tag]) =>
+      tag.includes(`src="${image}"`) &&
+      tag.includes(`alt="${title} project preview"`),
+  );
+  assert.ok(
+    imageTag,
+    `Home page does not map the expected image to the project card: ${title}`,
+  );
+}
 
 for (const article of registry) {
   assert.equal(article.published, true);
@@ -234,5 +278,5 @@ assert.ok(robots.includes(`${origin}/sitemap.xml`));
 await verifyMissingArticleReturns404();
 
 console.log(
-  `Verified ${registry.length} sanitized, prerendered Medium article pages and unknown-article 404.`,
+  `Verified ${registry.length} prerendered Medium pages, unknown-article 404, and ${projectImages.length} project preview images.`,
 );

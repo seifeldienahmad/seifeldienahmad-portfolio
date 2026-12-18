@@ -111,6 +111,15 @@ async function readArticle(articleDir, slug) {
   }
 }
 
+function metadataFingerprint(article, contentHash = null, contentComplete = null) {
+  const fields = { published: article.published !== false, id: article.id, slug: article.slug,
+    canonicalUrl: article.canonicalUrl, categories: [...(article.categories ?? [])].sort(),
+    title: article.title, excerpt: article.excerpt, publishedAt: article.publishedAt,
+    readingTimeMinutes: article.readingTimeMinutes ?? null, tags: [...(article.tags ?? [])].sort(),
+    thumbnail: article.thumbnail ?? null, contentHash, contentComplete };
+  return createHash("sha256").update(JSON.stringify(fields)).digest("hex");
+}
+
 async function atomicWrite(filePath, data) {
   await mkdir(path.dirname(filePath), { recursive: true });
   const tempPath = `${filePath}.${process.pid}.tmp`;
@@ -201,8 +210,8 @@ function reconciliationBatch(articles, batchSize, now) {
     return articles;
   }
   const batchCount = Math.ceil(articles.length / batchSize);
-  const hour = Math.floor(now.getTime() / (60 * 60 * 1000));
-  const start = (hour % batchCount) * batchSize;
+  const quarterHour = Math.floor(now.getTime() / (15 * 60 * 1000));
+  const start = (quarterHour % batchCount) * batchSize;
   return articles.slice(start, start + batchSize);
 }
 
@@ -377,10 +386,7 @@ export async function syncMedium({
         if (!existingMetadata) {
           newArticles += 1;
         } else if (
-          existingMetadata.title !== metadata.title ||
-          existingMetadata.excerpt !== metadata.excerpt ||
-          existingMetadata.publishedAt !== metadata.publishedAt ||
-          existingArticle?.contentHash !== article.contentHash
+          metadataFingerprint(existingMetadata, existingArticle?.contentHash, existingArticle?.contentComplete) !== metadataFingerprint(metadata, article.contentHash, article.contentComplete)
         ) {
           updatedArticles += 1;
         }
@@ -459,24 +465,21 @@ export async function syncMedium({
       }
     }
 
+    const pendingVerifications = Object.values(nextSyncState.articles).filter(x => x.state === "pending_verification").length;
+    const failedVerifications = Object.values(nextSyncState.articles).filter(x => x.state === "verification_failed").length;
+    const healthStatus = failedImports > 0 || failedVerifications > 0 ? "degraded" : pendingVerifications > 0 ? "attention" : "healthy";
     const summary = {
       attemptedAt,
-      lastSuccessfulSyncAt:
-        failedImports === 0 ? new Date().toISOString() : null,
-      newArticles,
-      updatedArticles,
-      unpublishedArticles,
-      checkedArticles: checks.length,
-      pendingVerifications: Object.values(nextSyncState.articles).filter(
-        (entry) => entry.state === "pending_verification",
-      ).length,
-      failedVerifications: Object.values(nextSyncState.articles).filter(
-        (entry) => entry.state === "verification_failed",
-      ).length,
-      skippedArticles: skipped,
-      failedImports,
-      totalPublished: registry.length,
-      changed,
+      lastSuccessfulSyncAt: healthStatus === "healthy" ? syncTime.toISOString() : null,
+      discoveryStatus: "passed",
+      discoveredArticles: discovered.length,
+      classificationStatus: "passed",
+      importStatus: failedImports === 0 ? "passed" : "failed",
+      verificationStatus: failedVerifications > 0 ? "failed" : pendingVerifications > 0 ? "pending" : "passed",
+      healthStatus,
+      newArticles, updatedArticles, unpublishedArticles, checkedArticles: checks.length,
+      pendingVerifications, failedVerifications, skippedArticles: skipped, failedImports,
+      totalPublished: registry.length, changed,
     };
 
     const sitemap = sitemapXml(registry);
@@ -495,7 +498,13 @@ export async function syncMedium({
       failed_verifications: summary.failedVerifications,
       changed,
       attempted_at: summary.attemptedAt,
-      last_successful_sync_at: summary.lastSuccessfulSyncAt,
+      last_successful_sync_at: summary.lastSuccessfulSyncAt ?? "",
+      discovery_status: summary.discoveryStatus,
+      discovered_articles: summary.discoveredArticles,
+      classification_status: summary.classificationStatus,
+      import_status: summary.importStatus,
+      verification_status: summary.verificationStatus,
+      health_status: summary.healthStatus,
     });
 
     log(JSON.stringify(summary));

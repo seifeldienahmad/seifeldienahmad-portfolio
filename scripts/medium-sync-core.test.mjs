@@ -273,6 +273,22 @@ test("soft 404 HTML is confirmed while login challenges remain ambiguous", async
   assert.equal(challenge.outcome, "ambiguous");
 });
 
+test("BIOS, Windows installation, physical storage, and VirtualBox work classify as IT", () => {
+  const result = classifyMediumArticle({
+    title: "When a BIOS Password Blocks the Job: Installing Windows on a Physical Drive Through VirtualBox",
+    excerpt: "",
+    html: "",
+  });
+  assert.deepEqual(result.categories, ["it"]);
+});
+
+test("IT infrastructure patterns do not absorb unrelated generic technology posts", () => {
+  for (const article of [
+    { title: "A short history of virtualization", excerpt: "A general overview of virtual machines.", html: "<p>An introduction to virtualization concepts and terminology.</p>" },
+    { title: "My favorite Windows applications", excerpt: "A personal list.", html: "<p>A few applications I use every day.</p>" },
+  ]) assert.deepEqual(classifyMediumArticle(article).categories, []);
+});
+
 test("classifier supports positive category combinations and generic exclusions", () => {
   const it = classifyMediumArticle({
     title: "Windows Server and Active Directory Administration",

@@ -144,6 +144,36 @@ test("invalid RSS cannot remove known articles or change the registry", async (t
   );
 });
 
+test("category-only metadata changes are detected even when article content is unchanged", async (t) => {
+  const { root, articleDir } = await createFixture();
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const title = "Windows Server Active Directory Administration";
+  const html = "<p>Configured Windows Server, Active Directory, DNS, and DHCP. Performed penetration testing reconnaissance, enumeration, and exploitation.</p>";
+  const excerpt = "Configured Windows Server, Active Directory, DNS, and DHCP. Performed penetration testing reconnaissance, enumeration, and exploitation.";
+  const contentHash = (await import("node:crypto")).createHash("sha256").update(html).digest("hex");
+  const previous = { ...oldArticle, title, excerpt, publishedAt: "2026-10-12T10:00:00.000Z", categories: ["pentest"], contentHash, contentComplete: true };
+  await writeFile(path.join(root, "content/medium/registry.json"), JSON.stringify([previous], null, 2) + "\n");
+  await writeFile(path.join(articleDir, previous.slug + ".json"), JSON.stringify({ ...previous, html }, null, 2) + "\n");
+  const result = await runSync(root, { rss: feed(feedItem({ title, id: previous.id, content: html, link: previous.canonicalUrl })) });
+  const registry = JSON.parse(await readFile(path.join(root, "content/medium/registry.json"), "utf8"));
+  assert.equal(result.updatedArticles, 1);
+  assert.equal(result.changed, true);
+  assert.deepEqual(registry[0].categories, ["it", "pentest"]);
+});
+
+test("temporary verification failures are reported as degraded and never count as successful sync", async (t) => {
+  const { root } = await createFixture();
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const result = await runSync(root, {
+    rss: feed(feedItem({ title: "Penetration Testing Lab", id: oldArticle.id, link: oldArticle.canonicalUrl, content: "<p>Penetration testing reconnaissance, enumeration, and exploitation.</p>" })),
+    articleStatus: () => 429,
+  });
+  assert.equal(result.verificationStatus, "failed");
+  assert.equal(result.healthStatus, "degraded");
+  assert.equal(result.lastSuccessfulSyncAt, null);
+  assert.equal(result.failedVerifications, 1);
+});
+
 test("two removal cycles unpublish, remove public references, and tombstone re-imports", async (t) => {
   const { root, articleDir } = await createFixture();
   t.after(() => rm(root, { recursive: true, force: true }));

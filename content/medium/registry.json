@@ -1,6 +1,27 @@
 [
   {
     "published": true,
+    "id": "2b1768d70473",
+    "slug": "when-a-bios-password-blocks-the-job-installing-windows-on-a-physical-dri-2b1768d70473",
+    "canonicalUrl": "https://seifeldienahmad.medium.com/when-a-bios-password-blocks-the-job-installing-windows-on-a-physical-drive-through-virtualbox-2b1768d70473",
+    "categories": [
+      "it"
+    ],
+    "title": "When a BIOS Password Blocks the Job: Installing Windows on a Physical Drive Through VirtualBox",
+    "excerpt": "It started as a regular IT support task. A laptop arrived at the office, and the task was straightforward: replace its existing Windows installation with a different version. I connected my bootable USB drive and opened the troubleshooting ",
+    "publishedAt": "2026-12-18T23:31:22.000Z",
+    "readingTimeMinutes": 9,
+    "tags": [
+      "problem-solving",
+      "it-support",
+      "arslantech",
+      "virtualbox",
+      "windows-10"
+    ],
+    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*7Z05bvGe3fKjytq37BsuoA.png"
+  },
+  {
+    "published": true,
     "id": "373d3aedd897",
     "slug": "building-ghost0-moving-from-a-local-security-assistant-toward-an-offensi-373d3aedd897",
     "canonicalUrl": "https://seifeldienahmad.medium.com/building-ghost0-moving-from-a-local-security-assistant-toward-an-offensive-security-agent-373d3aedd897",
@@ -113,6 +134,7 @@
     "slug": "wpa2-in-the-lab-what-a-controlled-handshake-capture-teaches-about-real-w-69d27d2b2377",
     "canonicalUrl": "https://seifeldienahmad.medium.com/wpa2-in-the-lab-what-a-controlled-handshake-capture-teaches-about-real-world-security-69d27d2b2377",
     "categories": [
+      "it",
       "pentest"
     ],
     "title": "WPA2 in the Lab: What a Controlled Handshake Capture Teaches About Real-World Security",
@@ -134,6 +156,7 @@
     "slug": "lab-report-responsible-testing-of-a-turnkey-cctv-appliance-discovery-val-78b21f6f8432",
     "canonicalUrl": "https://seifeldienahmad.medium.com/lab-report-responsible-testing-of-a-turnkey-cctv-appliance-discovery-validation-mitigation-78b21f6f8432",
     "categories": [
+      "it",
       "pentest"
     ],
     "title": "Lab Report — Responsible Testing of a TurnKey CCTV Appliance (Discovery → Validation → Mitigation)",

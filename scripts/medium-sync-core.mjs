@@ -439,6 +439,11 @@ export function classifyMediumArticle({
   ).length;
 
   const itEvidence = [
+    { regex: /\b(?:bios|uefi|firmware|cmos|secure boot|bootloader|boot configuration|boot order)\b/i, weight: 1.25, label: "BIOS, UEFI, firmware, or boot configuration" },
+    { regex: /\b(?:install(?:ing|ed)?|reinstall(?:ing|ed)?|deploy(?:ing|ed)?)\b.{0,60}\b(?:windows|operating system|os|linux)\b|\b(?:windows|operating system|os|linux)\b.{0,60}\b(?:install(?:ation|ing|ed)?|reinstall(?:ation|ing|ed)?|deployment)\b/i, weight: 1.25, label: "Operating-system installation or deployment" },
+    { regex: /\b(?:virtualbox|vmware|hyper-v|hypervisor|virtual machine|virtualization|vbox)\b/i, weight: 1.25, label: "Virtualization platform or hypervisor" },
+    { regex: /\b(?:physical drive|physical disk|hard drive|solid.state drive|ssd|hdd|nvme|disk passthrough|raw disk|partition(?:ing)?|gpt|mbr|bootable usb|installation media)\b/i, weight: 1, label: "Physical storage, partitioning, or boot media" },
+    { regex: /\b(?:hardware|firmware|driver|motherboard|storage controller|disk controller|device compatibility|boot failure|boot issue|startup repair)\b/i, weight: 1, label: "Hardware or low-level troubleshooting" },
     {
       regex:
         /\b(?:windows server|active directory|system administration|windows administration|linux administration)\b/i,

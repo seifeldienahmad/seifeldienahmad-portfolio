@@ -18,7 +18,7 @@ npm run build
 ## Medium writing synchronization
 
 The Pentesting experience page lists public articles from the Medium account
-`@seifeldienahmad`. GitHub Actions reads its public RSS feed hourly. The sync
+`@seifeldienahmad`. GitHub Actions polls its public RSS feed every 15 minutes. The sync
 script validates each Medium URL and publication date, sanitizes article HTML,
 and writes the published registry and per-article content under
 `content/medium/`. RSS is used only for discovery and updates; articles absent
@@ -37,34 +37,37 @@ article JSON, update the public registry and sitemaps, and prevent later RSS
 re-imports. Article images are referenced from Medium's public CDN and are not
 locally cached.
 
-### One-time deployment setup
+### Deployment and workflow behavior
 
-1. In Vercel Project Settings → Git → Deploy Hooks, create a production hook
-   for the `main` branch.
-2. Add the complete hook URL as the repository Actions secret
-   `VERCEL_DEPLOY_HOOK_URL`. Treat it as a deployment credential.
-3. Ensure repository Actions are permitted to write contents, and that the
-   `main` branch allows the workflow's content-only sync commits.
-4. Run **Sync public Medium articles** once from the Actions tab to verify the
-   initial import and Vercel hook. Subsequent checks run hourly without manual
-   action.
+Vercel Git Integration is the single deployment authority. A commit to the
+configured production branch (`main`) triggers one production deployment;
+pushes to non-production branches create Preview deployments. The sync
+workflow does not call a Vercel Deploy Hook and does not require a deployment
+hook secret.
 
-When public content changes (including a confirmed removal), the workflow
-commits the content and lifecycle state to `main` and triggers the Vercel hook.
-Its response confirms that a deployment was accepted; the Vercel dashboard
-reports whether the asynchronous build/deployment ultimately succeeded. If a
-run fails after the content commit, use **Re-run jobs** or dispatch the
-workflow again to safely retry the deployment; the persisted tombstone survives
-that retry. The workflow summary and logs include the last successful sync
-time, reconciliation outcomes, and counts of added, updated, skipped, failed,
-and unpublished articles. They never include the hook URL or canonical article
-URLs.
+The scheduled workflow runs from the repository's default branch. A manual
+**workflow_dispatch** uses the branch selected in GitHub Actions, checks out
+that branch, and commits generated content and lifecycle state back to that
+same branch. This makes manual testing on a feature branch safe: it cannot push
+to `main` or trigger a production deployment. Ensure Actions has permission to
+write to the selected branch and that branch rules permit the workflow's
+content-only commit.
+
+The workflow runs synchronization, tests, the static build, and the generated
+article verification before it creates a content commit. It writes stage
+results and lifecycle counters to the GitHub Actions summary. The content
+commit is pushed once; Vercel Git Integration handles the resulting Preview
+or Production deployment. There is no second deploy-hook request.
 
 GitHub Actions is used instead of a Vercel Cron Function because this site
 publishes article content as build inputs: a serverless function's filesystem
 is ephemeral and cannot persist the article registry. The scheduled workflow
-can safely update the repository, then trigger a Vercel build. The interval is
-configurable in `.github/workflows/medium-sync.yml`.
+can safely update the repository, then Git integration builds the selected
+branch. The interval is configurable in `.github/workflows/medium-sync.yml`.
+
+`package.json`, `package-lock.json`, `.nvmrc`, GitHub Actions, and Vercel's
+Node.js project setting are aligned on Node 24 and npm 12.2.2. Run `npm ci`
+with that toolchain to reproduce CI behavior.
 
 ### Routes and content
 
@@ -81,6 +84,4 @@ configurable in `.github/workflows/medium-sync.yml`.
 - Category pages share the reusable WritingSection and one article renderer.
   Valid category routes are generated under `/experience/{it,pentest,development}/writing/$slug`.
 
-The current feed provides full content for the articles it lists. If Medium
-omits or truncates older articles, an official Medium account export may be
-needed for historical backfill; drafts are not imported.
+The RSS feed is a bounded discovery window, not a complete archive or a paginated API. If more than the feed's returned items are published between successful polls, or the workflow is unavailable long enough for new posts to fall outside that window, RSS alone cannot recover those unseen entries. A Medium account export is required for a guaranteed historical backfill; drafts are not imported. The workflow retains every article already imported, even when RSS later omits it.

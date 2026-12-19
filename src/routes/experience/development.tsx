@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useMatches } from "@tanstack/react-router";
 import { Download } from "lucide-react";
 import { CredentialPreview } from "../../components/CredentialPreview";
 import { ExperienceIdentity } from "../../components/ExperienceIdentity";
@@ -36,6 +36,13 @@ const technologies = [
 ];
 
 function DevelopmentPage() {
+  const isArticleRoute = useMatches().some(
+    (match) => match.routeId === "/experience/development/writing/$slug",
+  );
+  if (isArticleRoute) {
+    return <Outlet />;
+  }
+
   return (
     <div className="min-h-screen bg-bg text-text">
       <header className="border-b border-white/5 bg-bg/80 backdrop-blur-md">

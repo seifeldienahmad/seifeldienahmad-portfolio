@@ -8,7 +8,7 @@
       "it"
     ],
     "title": "When a BIOS Password Blocks the Job: Installing Windows on a Physical Drive Through VirtualBox",
-    "excerpt": "It started as a regular IT support task. A laptop arrived at the office, and the task was straightforward: replace its existing Windows installation with a different version. I connected my bootable USB drive and opened the troubleshooting ",
+    "excerpt": "A BIOS password blocked a Windows reinstall. I used VirtualBox Raw Disk Access to install Windows directly onto the laptop’s physical drive. It started as a regular IT support task. A laptop arrived at the office, and the task was straightf",
     "publishedAt": "2026-12-18T23:31:22.000Z",
     "readingTimeMinutes": 9,
     "tags": [

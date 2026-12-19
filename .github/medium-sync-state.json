@@ -67,8 +67,8 @@
       "state": "verification_failed",
       "confirmedRemovalObservations": 0,
       "lastOutcome": "temporary_failure",
-      "lastCycleId": "1797638229777-2439-4631a095-04b0-46ad-9847-72f6f56c9f27",
-      "lastCheckedAt": "2026-12-18T23:57:09.777Z"
+      "lastCycleId": "1797654578955-2476-65e6f7b0-eec1-4afb-b205-b5b8f700c7b5",
+      "lastCheckedAt": "2026-12-19T04:29:38.956Z"
     }
   },
   "tombstones": {

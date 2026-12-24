@@ -1,6 +1,28 @@
 [
   {
     "published": true,
+    "id": "456ed4e4ff05",
+    "slug": "kioptrix-level-2-from-sql-injection-to-root-456ed4e4ff05",
+    "canonicalUrl": "https://seifeldienahmad.medium.com/kioptrix-level-2-from-sql-injection-to-root-456ed4e4ff05",
+    "categories": [
+      "it",
+      "pentest",
+      "development"
+    ],
+    "title": "Kioptrix Level 2: From SQL Injection to Root",
+    "excerpt": "A hands-on walkthrough — web exploitation, reverse shell, privilege escalation, and post-exploitation. Introduction Kioptrix Level 2 is a vulnerable virtual machine designed to practice penetration testing techniques. The main objective of ",
+    "publishedAt": "2026-12-24T02:01:42.000Z",
+    "readingTimeMinutes": 6,
+    "tags": [
+      "vulnhub",
+      "network-hacking",
+      "penetration-testing",
+      "kioptrix-level-2"
+    ],
+    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*JXAZQPgl4JoLb4APODN4-Q.jpeg"
+  },
+  {
+    "published": true,
     "id": "2b1768d70473",
     "slug": "when-a-bios-password-blocks-the-job-installing-windows-on-a-physical-dri-2b1768d70473",
     "canonicalUrl": "https://seifeldienahmad.medium.com/when-a-bios-password-blocks-the-job-installing-windows-on-a-physical-drive-through-virtualbox-2b1768d70473",

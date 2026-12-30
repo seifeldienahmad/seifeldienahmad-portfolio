@@ -145,7 +145,7 @@ function DevelopmentPage() {
                 offensive security automation features.
               </p>
               <a
-                href="https://github.com/SeifEldienAhmad/ghost0-Assistant"
+                href="https://github.com/seifeldienahmad/ghost0-Assistant"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-4 inline-block font-mono text-[0.68rem] uppercase tracking-[0.08em] text-red-brand hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-brand"
@@ -166,7 +166,7 @@ function DevelopmentPage() {
                 productivity in Linux environments.
               </p>
               <a
-                href="https://github.com/SeifEldienAhmad/BashScripts"
+                href="https://github.com/seifeldienahmad/BashScripts"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-4 inline-block font-mono text-[0.68rem] uppercase tracking-[0.08em] text-red-brand hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-brand"

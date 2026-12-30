@@ -46,13 +46,13 @@ const TECH_SKILLS = [
   { name: "Penetration Testing", evidence: "Projects & labs", href: "/experience/pentest#projects" },
   { name: "Networking", evidence: "Cisco training", href: "/experience/pentest#training-title" },
   { name: "Linux Administration", evidence: "Linux tools & projects", href: "/experience/development#projects-title" },
-  { name: "Bash Scripting", evidence: "MyBashScripts", href: "https://github.com/SeifEldienAhmad/BashScripts" },
+  { name: "Bash Scripting", evidence: "MyBashScripts", href: "https://github.com/seifeldienahmad/BashScripts" },
   { name: "Python", evidence: "Security utilities", href: "/experience/development#projects-title" },
   { name: "Metasploit", evidence: "eJPT training", href: "/experience/pentest#training-title" },
   { name: "Nmap & Wireshark", evidence: "Packet-level lab", href: "/experience/pentest#writing" },
   { name: "Burp Suite", evidence: "Jr Penetration Tester training", href: "/experience/pentest#training-title" },
   { name: "Java (Basic)", evidence: "Programming study", href: "/experience/development#skills-title" },
-  { name: "Git / GitHub", evidence: "Published projects", href: "https://github.com/SeifEldienAhmad" },
+  { name: "Git / GitHub", evidence: "Published projects", href: "https://github.com/seifeldienahmad" },
 ];
 
 const SOFT_SKILLS = [
@@ -70,7 +70,7 @@ const PROJECTS = [
     desc: "AI-powered penetration testing assistant with local LLM integration, tool orchestration, command execution workflows, and offensive security automation features.",
     img: "/images/Projects/ghost0Assistant.png",
     tags: ["AI", "LLM", "Offensive Automation"],
-    href: "https://github.com/SeifEldienAhmad/ghost0-Assistant",
+    href: "https://github.com/seifeldienahmad/ghost0-Assistant",
   },
   {
     idx: "002",
@@ -78,7 +78,7 @@ const PROJECTS = [
     desc: "GitHub write-up about a penetration test against Metasploitable2, made during an internship at YCKF.",
     img: "/images/Projects/Penetration Testing on Metasploitable2.png",
     tags: ["Penetration Testing", "Metasploitable2", "YCKF Internship"],
-    href: "https://github.com/SeifEldienAhmad/Penetration-Testing-on-Metasploitable2",
+    href: "https://github.com/seifeldienahmad/Penetration-Testing-on-Metasploitable2",
   },
   {
     idx: "003",
@@ -86,7 +86,7 @@ const PROJECTS = [
     desc: "GitHub repo containing a website hacking project write-up made during an internship at YCKF.",
     img: "/images/Projects/websiteHacking.png",
     tags: ["Web App", "YCKF Internship"],
-    href: "https://github.com/SeifEldienAhmad/Website-Hacking-Project-",
+    href: "https://github.com/seifeldienahmad/Website-Hacking-Project-",
   },
   {
     idx: "004",
@@ -94,7 +94,7 @@ const PROJECTS = [
     desc: "Lab-only CCTV security assessment, made during an internship at YCKF.",
     img: "/images/Projects/cctv.png",
     tags: ["IoT", "Lab Only", "YCKF Internship"],
-    href: "https://github.com/SeifEldienAhmad/CCTV-Hacking-Simulated-Environment-Only-",
+    href: "https://github.com/seifeldienahmad/CCTV-Hacking-Simulated-Environment-Only-",
   },
   {
     idx: "005",
@@ -102,7 +102,7 @@ const PROJECTS = [
     desc: "GitHub write-up about a password cracking project made during an internship at YCKF.",
     img: "/images/Projects/passwordCrackingProject.png",
     tags: ["Password Cracking", "YCKF Internship"],
-    href: "https://github.com/SeifEldienAhmad/Password-Cracking-On-Open-Source-Systems-Project",
+    href: "https://github.com/seifeldienahmad/Password-Cracking-On-Open-Source-Systems-Project",
   },
   {
     idx: "006",
@@ -110,7 +110,7 @@ const PROJECTS = [
     desc: "GitHub write-up documenting hands-on labs, Windows internals, and core enterprise system administration concepts.",
     img: "/images/Projects/Enterprise Windows Administration Journey.jpeg",
     tags: ["Windows", "Microsoft", "System Administration"],
-    href: "https://github.com/SeifEldienAhmad/Enterprise-Windows-Administration-Journey",
+    href: "https://github.com/seifeldienahmad/Enterprise-Windows-Administration-Journey",
   },
   {
     idx: "007",
@@ -118,7 +118,7 @@ const PROJECTS = [
     desc: "GitHub write-up about the Red Hat System Administration course and what was learned.",
     img: "/images/Projects/rhsa.png",
     tags: ["Linux", "Red Hat"],
-    href: "https://github.com/SeifEldienAhmad/RHSA-WriteUp",
+    href: "https://github.com/seifeldienahmad/RHSA-WriteUp",
   },
   {
     idx: "008",
@@ -126,7 +126,7 @@ const PROJECTS = [
     desc: "A collection of useful Bash scripts to automate tasks and enhance productivity in Linux environments.",
     img: "/images/Projects/bash_scripts.png",
     tags: ["Bash", "Automation"],
-    href: "https://github.com/SeifEldienAhmad/BashScripts",
+    href: "https://github.com/seifeldienahmad/BashScripts",
   },
 ];
 
@@ -764,7 +764,7 @@ function Contact() {
           <div className="flex flex-col gap-4">
             {[
               ["in", "linkedin.com/in/seifeldienahmad", "https://www.linkedin.com/in/seifeldienahmad/"],
-              ["gh", "github.com/SeifEldeinAhmad", "https://github.com/seifeldienahmad"],
+              ["gh", "github.com/seifeldienahmad", "https://github.com/seifeldienahmad"],
               ["dv", "dev.to/seifeldienahmad", "https://dev.to/seifeldienahmad"],
               ["md", "medium.com/@seifeldienahmad", "https://medium.com/@seifeldienahmad"],
             ].map(([ico, label, href]) => (

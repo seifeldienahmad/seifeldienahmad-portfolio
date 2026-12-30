@@ -567,7 +567,7 @@ function About() {
           <SkillBlock title="Follow / Connect">
             <div className="flex flex-wrap gap-2.5">
               {[
-                ["GitHub", "https://github.com/SeifEldeinAhmad"],
+                ["GitHub", "https://github.com/seifeldienahmad"],
                 ["LinkedIn", "https://www.linkedin.com/in/seifeldienahmad/"],
                 ["Dev.to", "https://dev.to/seifeldienahmad"],
                 ["Medium", "https://medium.com/@seifeldienahmad"],
@@ -764,7 +764,7 @@ function Contact() {
           <div className="flex flex-col gap-4">
             {[
               ["in", "linkedin.com/in/seifeldienahmad", "https://www.linkedin.com/in/seifeldienahmad/"],
-              ["gh", "github.com/SeifEldeinAhmad", "https://github.com/SeifEldeinAhmad"],
+              ["gh", "github.com/SeifEldeinAhmad", "https://github.com/seifeldienahmad"],
               ["dv", "dev.to/seifeldienahmad", "https://dev.to/seifeldienahmad"],
               ["md", "medium.com/@seifeldienahmad", "https://medium.com/@seifeldienahmad"],
             ].map(([ico, label, href]) => (
